@@ -28,7 +28,7 @@ use crate::data::portfolio::{
     aggregate_by_liquidity, aggregate_by_strategy, aggregate_by_token, filter_indices,
     positions_by_source, AggRow, SourceRow,
 };
-use crate::data::position::{load_positions, normalize_strategies, save_positions, Liquidity, Position};
+use crate::data::position::{load_positions, normalize_strategies, save_positions, today, Kind, Liquidity, Position, Unlock};
 use crate::history;
 use crate::price::cache::PriceCache;
 use crate::price::lighter::BalanceOverride;
@@ -453,6 +453,8 @@ fn state_json(inner: &Inner, q: &str, liq: LiqFilter, unit: Unit) -> Value {
                 "i": i,
                 "source": p.source,
                 "token": p.token,
+                "kind": p.kind.as_str(),
+                "unlock": p.unlock.as_field(),
                 "liquidity": p.liquidity.as_str(),
                 "strategies": p.strategies().collect::<Vec<_>>(),
                 "amount": table::format_amount(p.amount),
@@ -564,6 +566,10 @@ struct Op {
     #[serde(alias = "tags")]
     strategy: Option<String>,
     neuron: Option<String>,
+    /// `coin` or `card`.
+    kind: Option<String>,
+    /// The day the position can be sold, `never`, or nothing for now.
+    unlock: Option<String>,
     osx: Option<String>,
     android: Option<String>,
     chrome: Option<String>,
@@ -623,6 +629,11 @@ fn apply_op(inner: &mut Inner, op: Op) -> Result<Option<usize>, Refusal> {
             if let Some(v) = &op.source { p.source = clean(v); }
             if let Some(v) = &op.strategy { p.strategy = normalize_strategies(&clean(v)); }
             if let Some(v) = &op.neuron { p.neuron = clean(v); }
+            if let Some(v) = &op.kind { p.kind = Kind::parse(v); }
+            if let Some(v) = &op.unlock {
+                let unlock = Unlock::parse(v, today()).ok_or_else(|| Refusal::bad("Unlock is a day, 2027-03-24, the word never, or nothing"))?;
+                p.set_unlock(unlock);
+            }
             if let Some(v) = &op.osx { p.osx = clean(v); }
             if let Some(v) = &op.android { p.android = clean(v); }
             if let Some(v) = &op.chrome { p.chrome = clean(v); }
@@ -642,10 +653,16 @@ fn apply_op(inner: &mut Inner, op: Op) -> Result<Option<usize>, Refusal> {
                 None | Some("") => Decimal::ZERO,
                 Some(s) => parse_amount(s)?,
             };
+            let unlock = match op.unlock.as_deref() {
+                None => Unlock::Now,
+                Some(s) => Unlock::parse(s, today()).ok_or_else(|| Refusal::bad("Unlock is a day, 2027-03-24, the word never, or nothing"))?,
+            };
             let mut p = Position {
                 source,
                 token: token.clone(),
-                liquidity: Liquidity::Now,
+                kind: Kind::parse(op.kind.as_deref().unwrap_or("")),
+                unlock,
+                liquidity: unlock.horizon(today()),
                 strategy: normalize_strategies(&clean(op.strategy.as_deref().unwrap_or(""))),
                 amount,
                 price_eth: inner.app.price_cache.get_price_eth(&token).unwrap_or(Decimal::ZERO),
@@ -680,11 +697,13 @@ fn apply_op(inner: &mut Inner, op: Op) -> Result<Option<usize>, Refusal> {
         "liq" => {
             let i = row(op.i)?;
             let p = &mut inner.app.positions[i];
-            p.liquidity = match op.to.as_deref() {
+            // A horizon by name, or the next one: the day that far from today.
+            let horizon = match op.to.as_deref() {
                 Some(name) => parse_liquidity(name).ok_or_else(|| Refusal::bad("Unknown liquidity"))?,
                 None => p.liquidity.next(),
             };
-            let msg = format!("{} -> liq: {}", p.token, p.liquidity.as_str());
+            p.set_unlock(Unlock::from_horizon(horizon, today()));
+            let msg = format!("{} -> unlock: {}", p.token, if p.unlock == Unlock::Now { "now".to_string() } else { p.unlock.as_field() });
             inner.save()?;
             inner.say(msg);
             Ok(None)

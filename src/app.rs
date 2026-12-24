@@ -3,7 +3,7 @@ use ratatui::widgets::TableState;
 use rust_decimal::Decimal;
 use std::path::PathBuf;
 
-use crate::data::position::Position;
+use crate::data::position::{today, Kind, Position, Unlock};
 use crate::price::cache::PriceCache;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -363,7 +363,8 @@ impl App {
     fn cycle_liquidity(&mut self) {
         if let Some(real_idx) = self.selected_real_index() {
             let pos = &mut self.positions[real_idx];
-            pos.liquidity = pos.liquidity.next();
+            // The next horizon, as a day that far from today.
+            pos.set_unlock(Unlock::from_horizon(pos.liquidity.next(), today()));
             let new_liq = pos.liquidity.as_str().to_string();
             let token = pos.token.clone();
             crate::data::position::save_positions(&self.data_path, &self.positions).ok();
@@ -560,6 +561,8 @@ impl App {
                 let new_pos = Position {
                     source,
                     token: token.clone(),
+                    kind: Kind::Coin,
+                    unlock: Unlock::Now,
                     liquidity: Liquidity::Now,
                     strategy,
                     amount: Decimal::ZERO,

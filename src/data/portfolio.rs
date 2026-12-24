@@ -134,6 +134,7 @@ fn matches_field(p: &Position, filter: &str) -> Option<bool> {
         "strategy" | "tag" => p.has_strategy(value),
         "source" => p.source.to_lowercase() == value,
         "liquidity" | "liq" => p.liquidity.as_str() == value,
+        "kind" => p.kind.as_str() == value,
         _ => return None,
     })
 }
