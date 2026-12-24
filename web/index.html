@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>sigma</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0d0c'/%3E%3Ctext x='16' y='25' font-size='26' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2334d058'%3E%CE%A3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header id="hero">
+  <div class="hero-side" id="hero-history">
+    <div class="hero-cap"><span id="history-name">All positions over time</span><span id="history-change"></span></div>
+    <svg id="history" role="img" aria-label="What all positions were worth over time"></svg>
+  </div>
+  <div class="hero-mid">
+    <div class="hero-top">
+      <span class="brand">SIGMA</span>
+      <span id="updated" class="dim">No price data</span>
+      <span id="busy" class="busy" hidden></span>
+    </div>
+    <div class="hero-sum">
+      <span id="worth" class="worth">—</span>
+    </div>
+    <div class="hero-sub">
+      <span id="units" role="group" aria-label="Count the worth in"><button type="button" data-unit="usd">USD</button><button type="button" data-unit="btc">BTC</button><button type="button" data-unit="eth">ETH</button></span>
+      <span id="day-change"></span>
+    </div>
+  </div>
+  <div class="hero-side" id="hero-donuts">
+    <div class="donut" id="donut-liquidity"></div>
+    <div class="donut" id="donut-strategy"></div>
+    <div class="donut" id="donut-token"></div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="pane-positions" class="pane focused" data-tab="positions">
+    <div class="pane-title">
+      <span id="positions-title">1:Positions</span>
+      <input id="filter" type="search" placeholder="/ filter" autocomplete="off" spellcheck="false" aria-label="Filter positions">
+    </div>
+    <div class="scroll" id="positions-scroll">
+      <table id="positions">
+        <thead>
+          <tr>
+            <th>Token</th><th class="r">Amount</th><th class="neuron">Neuron</th>
+            <th>Liquidity</th><th class="strategies">Strategy</th><th class="where">Where</th>
+            <th class="source">Source</th><th class="r">Valuation</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside id="side">
+    <div id="side-aggs">
+      <!-- One heading for the two tables below it: their columns stand in line.
+           The tokens have a heading of their own: a token has a price too. -->
+      <div id="agg-head">
+        <table class="agg"><thead><tr>
+          <th>Name</th><th class="r">%</th><th class="r">Count</th><th class="r">Valuation</th>
+        </tr></thead></table>
+      </div>
+      <section class="pane" data-tab="liquidity">
+        <div class="pane-title"><span class="pane-name" id="title-liquidity" data-name="3:By Liquidity">3:By Liquidity</span></div>
+        <div class="scroll"><table class="agg" id="agg-liquidity"><tbody></tbody></table></div>
+      </section>
+      <section class="pane mid" data-tab="strategy">
+        <div class="pane-title"><span class="pane-name" id="title-strategy" data-name="4:By Strategy">4:By Strategy</span></div>
+        <div class="scroll"><table class="agg" id="agg-strategy"><tbody></tbody></table></div>
+      </section>
+      <section class="pane grow" data-tab="token">
+        <div class="pane-title"><span class="pane-name" id="title-token" data-name="2:By Token">2:By Token</span></div>
+        <div class="scroll"><table class="agg" id="agg-token"><thead><tr>
+          <th>Token</th><th class="r">Price</th><th class="r">Age</th><th class="r">%</th><th class="r">Count</th><th class="r">Valuation</th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+    </div>
+    <section id="side-source" class="pane grow focused-source" data-tab="source" hidden>
+      <div class="pane-title">5:By Source</div>
+      <div class="scroll">
+        <table id="by-source">
+          <thead><tr><th>Source</th><th>Token</th><th>Neuron</th><th class="r">Amount</th><th class="r">Valuation</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer id="bar">
+  <nav id="keys">
+    <button data-key="/"><kbd>/</kbd>Filter</button>
+    <button data-key="a"><kbd>a</kbd>Add</button>
+    <button data-key="u"><kbd>u</kbd>Update</button>
+    <button data-key="d"><kbd>d</kbd>Del</button>
+    <button data-key="e"><kbd>e</kbd>Edit</button>
+    <button data-key="l"><kbd>l</kbd>Liquidity</button>
+    <button data-key="s"><kbd>s</kbd>Source</button>
+    <button data-key="p"><kbd>p</kbd>Refresh</button>
+    <button data-key="b"><kbd>b</kbd>Balances</button>
+    <button data-key="c"><kbd>c</kbd>Copy</button>
+    <button data-key="?"><kbd>?</kbd>Help</button>
+  </nav>
+  <div id="status"><span id="status-text"></span><button id="errors-button" type="button" hidden></button></div>
+</footer>
+
+<dialog id="form-dialog">
+  <form id="form" method="dialog" autocomplete="off">
+    <h2 id="form-title"></h2>
+    <div id="form-fields"></div>
+    <p id="form-error" class="error" hidden></p>
+    <div class="actions">
+      <button type="submit" class="go"><kbd>Enter</kbd>Confirm</button>
+      <button type="button" class="cancel" data-close><kbd>Esc</kbd>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delete-dialog">
+  <h2 class="danger">Delete Position</h2>
+  <p id="delete-what"></p>
+  <div class="actions">
+    <button type="button" class="danger" id="delete-yes"><kbd>y</kbd>Delete</button>
+    <button type="button" class="cancel" data-close><kbd>any</kbd>Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="errors-dialog">
+  <h2 class="danger">Refresh errors</h2>
+  <ul id="errors-list"></ul>
+  <div class="actions"><button type="button" class="cancel" data-close><kbd>Esc</kbd>Close</button></div>
+</dialog>
+
+<dialog id="help-dialog">
+  <h2>Help</h2>
+  <h3>Navigation</h3>
+  <dl>
+    <dt>j/k, Up/Down</dt><dd>Move cursor</dd>
+    <dt>g/G</dt><dd>Top/Bottom</dd>
+    <dt>1-4, Tab</dt><dd>Switch view</dd>
+    <dt>/</dt><dd>Filter</dd>
+    <dt>Esc</dt><dd>Show all positions again</dd>
+    <dt>Enter</dt><dd>Open the neuron in its explorer</dd>
+  </dl>
+  <h3>Operations</h3>
+  <dl>
+    <dt>a</dt><dd>Add position</dd>
+    <dt>u</dt><dd>Update balance</dd>
+    <dt>d</dt><dd>Delete position</dd>
+    <dt>e</dt><dd>Edit position</dd>
+    <dt>l</dt><dd>Cycle liquidity</dd>
+    <dt>c</dt><dd>Copy the neuron</dd>
+  </dl>
+  <h3>Other</h3>
+  <dl>
+    <dt>s</dt><dd>Toggle source view</dd>
+    <dt>p</dt><dd>Refresh prices</dd>
+    <dt>v</dt><dd>Count the worth in the next unit: USD, BTC, ETH</dd>
+    <dt>b</dt><dd>Refresh the balances read from outside</dd>
+    <dt>?</dt><dd>Toggle help</dd>
+  </dl>
+  <p class="dim">Positions stand by valuation, largest first. A click selects a row; a row in the right panels filters by it and holds the cursor; the title of a panel shows all again and takes the cursor back; a position carries several strategies (comma separated in its form), stands under each in By Strategy, and a token, a liquidity or a strategy in a row filters by itself; the address bar holds the view, so a filtered view is a link.</p>
+  <div class="actions"><button type="button" class="cancel" data-close><kbd>Esc</kbd>Close</button></div>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
