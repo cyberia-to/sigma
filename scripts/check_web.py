@@ -7,6 +7,8 @@ Run it against a COPY of the positions file: it adds, edits, moves and deletes
 rows. It leaves the copy as it found it and prints one line per check.
 """
 import csv
+import os
+import re
 import json
 import sys
 import urllib.error
@@ -133,8 +135,8 @@ tricky = 'wpkh([a/84h]xpub,"q")'
 code, a = op(op="add", after=2, source="check", token="zzz", strategy=" S, t,, s", neuron=tricky, amount="1.5")
 check("add", code == 200 and a["select"] == 3, str(a))
 r = rows()[4]
-check("added row lands after the cursor, token uppercased", r[0] == "check" and r[1] == "ZZZ" and r[4] == "1.5", str(r[:5]))
-check("strategies are kept lowercase, each once; comma and quote survive the file", r[3] == "s, t" and r[15] == tricky, str(r))
+check("added row lands after the cursor, token uppercased", r[0] == "check" and r[1] == "ZZZ" and r[5] == "1.5", str(r[:6]))
+check("strategies are kept lowercase, each once; comma and quote survive the file", r[4] == "s, t" and r[16] == tricky, str(r))
 check("row count grew", state()["total"] == n + 1)
 q = state("strategy=t")
 check("a strategy finds the row that carries it among others", [(r["source"], r["strategies"]) for r in q["rows"]] == [("check", ["s", "t"])], str(q["rows"]))
@@ -143,18 +145,34 @@ check("the fields still answer to their names of before", state("tag=t")["count"
 
 # -- amount
 code, _ = op(op="amount", i=3, amount="2.25")
-check("amount", code == 200 and rows()[4][4] == "2.25")
+check("amount", code == 200 and rows()[4][5] == "2.25")
 
 # -- edit
 code, _ = op(op="edit", i=3, source="  check2 ", strategy="st", neuron="n1", osx="a.osx", chrome="example.org")
 r = rows()[4]
-check("edit trims and writes", code == 200 and (r[0], r[3], r[15], r[11], r[13]) == ("check2", "st", "n1", "a.osx", "example.org"), str(r))
+check("edit trims and writes", code == 200 and (r[0], r[4], r[16], r[12], r[14]) == ("check2", "st", "n1", "a.osx", "example.org"), str(r))
 
 # -- liquidity: cycle and set
 code, _ = op(op="liq", i=3)
-check("liq cycles now -> never", code == 200 and rows()[4][2] == "never", rows()[4][2])
+check("liq cycles now -> never", code == 200 and rows()[4][3] == "never", rows()[4][3])
 code, _ = op(op="liq", i=3, to="month")
-check("liq set", code == 200 and rows()[4][2] == "month")
+mine = [r for r in state()["rows"] if r["source"] == "check2"][0]
+check("a horizon by name sets the day that far ahead", code == 200 and re.fullmatch(r"\d{4}-\d\d-\d\d", rows()[4][3])
+      and mine["unlock"] == rows()[4][3] and mine["liquidity"] == "month", str(mine))
+
+# -- the day of unlock and the kind
+code, _ = op(op="edit", i=3, unlock="2031-01-01", kind="card")
+mine = [r for r in state()["rows"] if r["source"] == "check2"][0]
+check("a day of unlock is kept and its horizon read off it", code == 200 and rows()[4][3] == "2031-01-01"
+      and mine["liquidity"] == "decade" and state("unlock=2031-01-01")["count"] == 1, str(mine))
+check("a card is a kind of its own", rows()[4][2] == "card" and state("kind=card")["count"] >= 1
+      and state("kind=card")["count"] + state("kind=coin")["count"] == n + 1)
+check("a day that is no day is refused", op(op="edit", i=3, unlock="soon")[0] == 400)
+code, _ = op(op="edit", i=3, unlock="")
+check("no day of unlock is liquid now", code == 200 and rows()[4][3] == "" and state("unlock=now")["count"] >= 1)
+s1 = state()
+check("the document carries flows, kinds and unlocks", all(k in s1 for k in ("flows", "kinds", "unlocks"))
+      and abs(sum(u["share"] for u in s1["unlocks"]) - 100) < 0.1 and s1["flows"]["window"] == "30 days", str(s1.get("flows")))
 check("liq unknown refused", op(op="liq", i=3, to="soon")[0] == 400)
 
 # -- move down and back up
@@ -167,10 +185,13 @@ check("move past the top stays", op(op="move", i=0, dir=-1)[1].get("select") == 
 # -- delete
 code, _ = op(op="delete", i=3)
 check("delete", code == 200 and state()["total"] == n)
+moved = [m for m in csv.reader(open(os.path.join(os.path.dirname(CSV), "movements.csv"))) if len(m) > 2 and m[2] == "ZZZ"]
+check("every change of an amount is a movement: added, typed, deleted",
+      [(m[4], m[7]) for m in moved[-3:]] == [("1.5", "hand"), ("0.75", "hand"), ("-2.25", "hand")], str(moved[-3:]))
 
 # -- the file, after all of it
 after = open(CSV).read()
-same_rows = [r[:4] + r[11:] for r in csv.reader(before.splitlines())] == [r[:4] + r[11:] for r in csv.reader(after.splitlines())]
+same_rows = [r[:5] + r[12:] for r in csv.reader(before.splitlines())] == [r[:5] + r[12:] for r in csv.reader(after.splitlines())]
 check("every other row kept its text columns", same_rows)
 check("header kept byte for byte", before.splitlines()[0] == after.splitlines()[0])
 

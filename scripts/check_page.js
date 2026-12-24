@@ -42,7 +42,7 @@
   check('Tab comes round to Positions', document.getElementById('pane-positions').classList.contains('focused'));
 
   key('s');
-  check('s shows the source view', !document.getElementById('side-source').hidden && document.getElementById('side-aggs').hidden);
+  check('s shows the source view', !document.getElementById('side-source').hidden && document.getElementById('pane-token').hidden);
   check('the view is in the address', location.search === '?view=source', location.search);
   key('s');
 
@@ -56,7 +56,7 @@
   // One heading over the three tables of the right side, their columns in line.
   const edge = (el) => Math.round(el.getBoundingClientRect().right);
   const column = (n) => [
-    document.querySelector('#agg-head th:nth-child(' + n + ')'),
+    document.querySelector('#agg-strategy th:nth-child(' + n + ')'),
     document.querySelector('#agg-liquidity td:nth-child(' + n + ')'),
     document.querySelector('#agg-strategy td:nth-child(' + n + ')'),
   ].map(edge);
@@ -70,7 +70,26 @@
   check('the same part again shows all', location.search === '' && rows().length === total, location.search);
   const drawn = document.querySelector('#history path.line') || document.querySelector('#history text');
   check('the history is drawn, or says that it starts now', !!drawn);
-  check('the header does not push past its height', document.getElementById('hero').scrollHeight <= document.getElementById('hero').clientHeight + 1);
+  // The worth is the centre of the sheet, on both axes; what came in stands to its left, what went out to its right.
+  const mid = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  const [wx, wy] = mid('worth');
+  check('the worth stands in the exact middle of the sheet', Math.abs(wx - innerWidth / 2) <= 1 && Math.abs(wy - innerHeight / 2) <= 1, [wx, wy, innerWidth / 2, innerHeight / 2].join(' '));
+  check('what came in is left of it and what went out right, on its level', mid('pane-in')[0] < wx && mid('pane-out')[0] > wx
+    && Math.abs(mid('pane-in')[1] - wy) <= 1 && Math.abs(mid('pane-out')[1] - wy) <= 1, mid('pane-in') + ' ' + mid('pane-out'));
+  check('its history is above it and the days of unlock below', mid('pane-history')[1] < wy && mid('pane-unlock')[1] > wy
+    && Math.abs(mid('pane-history')[0] - wx) <= 1 && Math.abs(mid('pane-unlock')[0] - wx) <= 1);
+  const days = [...document.querySelectorAll('#unlock-rows tbody tr')];
+  check('the days of unlock are listed and drawn', days.length >= 1 && document.querySelectorAll('#unlock-bar .seg').length >= 1, String(days.length));
+  days[days.length - 1].click(); await sleep(400);
+  check('a day of unlock filters by it', location.search.startsWith('?q=unlock%3D') && rows().length < total, location.search);
+  document.querySelector('#unlock-rows tbody tr.on').click(); await sleep(400);
+  check('and again shows all', location.search === '' && rows().length === total, location.search);
+  const wide = () => document.getElementById('pane-positions').getBoundingClientRect().width;
+  const corner = wide();
+  key('z'); await sleep(200);
+  check('z opens the panel over the whole board', wide() > innerWidth - 20 && wide() > corner, wide() + ' ' + corner);
+  key('Escape'); await sleep(200);
+  check('Esc closes it', wide() === corner, String(wide()));
 
   // One unit of worth at a time, taken by one click: USD, BTC, ETH.
   const unitOf = () => [cell(rows()[0], 7), document.getElementById('worth').textContent, location.search].join(' | ');
@@ -88,7 +107,7 @@
   check('and dollars again', cell(rows()[0], 7).startsWith('$') && document.getElementById('worth').textContent.startsWith('$') && location.search === '', unitOf());
 
   // The order of a position: what, how much, where, what it costs; then how it is held; its key last.
-  check('the columns stand in their order', heads.join() === 'Token,Amount,Neuron,Liquidity,Strategy,Where,Source,Valuation', heads.join());
+  check('the columns stand in their order', heads.join() === 'Token,Amount,Neuron,Unlock,Strategy,Where,Source,Valuation', heads.join());
   const door = rows()[0].querySelector('td.source a');
   check('the source of a position is the door to its key', door?.getAttribute('href') === '/source/' + encodeURIComponent(cell(rows()[0], 6)), door?.getAttribute('href'));
 
@@ -102,12 +121,12 @@
   rows()[0].cells[0].querySelector('.pick').click(); await sleep(900);
   check('and without it the whole again', caption() === 'All positions over time' && line() === whole, caption());
 
-  check('one heading for the liquidity and the strategy, one for the tokens', document.querySelectorAll('#side-aggs thead').length === 2 && !!document.querySelector('#agg-token thead'));
+  check('each table of the right side has its heading', document.querySelectorAll('#side .pane:not([hidden]) thead').length === 3 && !!document.querySelector('#agg-token thead'));
   const tokenHeads = [...document.querySelectorAll('#agg-token thead th')].map((t) => t.textContent).join();
   check('the tokens have a heading of their own, with the price and its age', tokenHeads === 'Token,Price,Age,%,Count,Valuation'
     && /^[$₿Ξ-]/.test(document.querySelector('#agg-token tbody td:nth-child(2)').textContent), tokenHeads);
-  const sideHeads = [...document.querySelectorAll('#agg-head th')].map((t) => t.textContent).join();
-  check('the valuation stands last in the right panels too', sideHeads === 'Name,%,Count,Valuation', sideHeads);
+  const sideHeads = [...document.querySelectorAll('#agg-strategy thead th')].map((t) => t.textContent).join();
+  check('the valuation stands last in the right panels too', sideHeads === 'Strategy,%,Count,Valuation', sideHeads);
   // The token of the position under the cursor is marked among the tokens.
   const marked = () => [...document.querySelectorAll('#agg-token tr.cur')].map((r) => r.cells[0].textContent).join();
   rows()[3].cells[1].click(); await sleep(200);
@@ -172,7 +191,7 @@
   check('the same token again shows all', location.search === '' && rows().length === total + 1 && cell(mine(), 6) === 'pagecheck', location.search);
   const liqOfMine = cell(mine(), 3);
   mine().cells[3].querySelector('.pick').click(); await sleep(400);
-  check('the liquidity of a row filters by it', location.search === `?q=liquidity%3D${liqOfMine}` && rows().length < total + 1
+  check('the liquidity of a row filters by it', location.search === `?q=unlock%3D${liqOfMine}` && rows().length < total + 1
     && rows().every((r) => cell(r, 3) === liqOfMine) && cell(mine(), 6) === 'pagecheck', location.search);
   mine().cells[3].querySelector('.pick').click(); await sleep(400);
   check('the same liquidity again shows all', location.search === '' && rows().length === total + 1 && cell(mine(), 6) === 'pagecheck', location.search);
@@ -208,10 +227,10 @@
   const liqTitle = document.getElementById('title-liquidity');
   liqName().click(); await sleep(400);
   check('a click on a liquidity filters by it', rows().every((r) => cell(r, 3) === 'never') && location.search === '?q=liquidity%3Dnever', location.search);
-  check('the panel names the filter', liqTitle.textContent === '3:By Liquidity = never ✕' && document.querySelector('#agg-liquidity tr.on') !== null, liqTitle.textContent);
+  check('the panel names the filter', liqTitle.textContent === '3:Liquidity = never ✕' && document.querySelector('#agg-liquidity tr.on') !== null, liqTitle.textContent);
   check('the cursor of the panel is on that name', document.querySelector('#agg-liquidity tr.sel') === liqName().parentElement && !liqTitle.parentElement.classList.contains('sel'));
   liqName().click(); await sleep(400);
-  check('a second click clears', rows().length === total && liqTitle.textContent === '3:By Liquidity');
+  check('a second click clears', rows().length === total && liqTitle.textContent === '3:Liquidity');
   check('and the cursor goes back to the title', !document.querySelector('#agg-liquidity tr.sel') && liqTitle.parentElement.classList.contains('sel'));
   liqName().parentElement.cells[2].click(); await sleep(400);
   check('any cell of the row filters', rows().every((r) => cell(r, 3) === 'never') && rows().length < total);

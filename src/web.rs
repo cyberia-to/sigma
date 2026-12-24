@@ -566,13 +566,10 @@ fn state_json(inner: &Inner, q: &str, liq: LiqFilter, unit: Unit) -> Value {
 
     // When what is shown unlocks: liquid now, each day ahead, and never.
     let mut days: BTreeMap<String, (Decimal, Decimal, Vec<String>)> = BTreeMap::new();
+    let mut horizons: BTreeMap<String, &'static str> = BTreeMap::new();
     for p in indices.iter().map(|&i| &app.positions[i]) {
-        let key = match p.unlock {
-            Unlock::Now => "now".to_string(),
-            Unlock::Never => "never".to_string(),
-            Unlock::At(day) if day <= today() => "now".to_string(),
-            Unlock::At(day) => day.to_string(),
-        };
+        let key = p.unlock.key(today());
+        horizons.insert(key.clone(), p.unlock.horizon(today()).as_str());
         let slot = days.entry(key).or_default();
         slot.0 += p.valuation_eth;
         slot.1 += p.valuation_usd;
@@ -591,6 +588,7 @@ fn state_json(inner: &Inner, q: &str, liq: LiqFilter, unit: Unit) -> Value {
         .into_iter()
         .map(|(day, (eth, usd, tokens))| {
             json!({
+                "horizon": horizons.get(&day).copied().unwrap_or("now"),
                 "day": day,
                 "val": money.sum(eth, usd),
                 "share": share(usd, total_usd),

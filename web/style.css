@@ -1,7 +1,7 @@
 /* The terminal's screen, in a browser: one dark sheet, one monospace face,
    colour by liquidity, the cursor row in green. */
 
-:root {
+:root, :host {
   --bg: #0b0d0c;
   --panel: #101312;
   --line: #262b29;
@@ -20,7 +20,9 @@
 
 html, body { height: 100%; }
 
-body {
+html, body { margin: 0; }
+
+body, .sigma {
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -38,93 +40,81 @@ a:hover { text-decoration-color: currentColor; }
 .r { text-align: right; }
 .c { text-align: center; }
 
-/* ---------------------------------------------------------------- hero */
+/* ------------------------------------------------------------------ top */
 
-/* Three parts: how the worth moved, the worth, what it is made of. */
-#hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  gap: 28px;
-  align-items: stretch;
-  height: 128px;
-  padding: 10px 16px 12px;
+#top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--bar);
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  overflow: hidden;
 }
-.hero-mid { display: flex; flex-direction: column; justify-content: center; text-align: center; min-width: 300px; }
-.hero-top { display: flex; justify-content: center; align-items: baseline; gap: 16px; }
+#top .grow { flex: 1; }
 .brand { color: var(--green); font-weight: 700; letter-spacing: 0.08em; }
 .busy { color: var(--yellow); }
 .busy::after { content: "…"; }
-.hero-sum { margin-top: 2px; }
-.worth { font-size: 52px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
-.hero-sub { display: flex; justify-content: center; align-items: baseline; gap: 14px; }
-/* The unit everything is counted in: each names the worth in itself, a click takes it. */
-#units { display: inline-flex; gap: 2px; }
-#units button {
-  font: inherit; color: var(--dim); background: none; border: 1px solid transparent; border-radius: 3px;
-  padding: 0 7px; line-height: 18px; cursor: pointer; white-space: nowrap;
-}
-#units button:hover { color: var(--fg); border-color: var(--line); }
-#units button.on { color: var(--cyan); border-color: var(--cyan); }
 .up { color: var(--green); }
 .down { color: var(--red); }
 
-.hero-side { min-width: 0; min-height: 0; display: flex; }
-.hero-cap { display: flex; justify-content: space-between; gap: 12px; color: var(--dim); font-size: 11px; line-height: 14px; white-space: nowrap; }
+/* ---------------------------------------------------------------- board */
 
-/* The history: a line over a faint field, the last point marked. */
-#hero-history { flex-direction: column; }
-#history { flex: 1 1 0; height: 0; min-height: 0; width: 100%; display: block; overflow: visible; cursor: crosshair; }
-#history .field { fill: var(--green); opacity: 0.10; }
-#history .line { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-#history .grid { stroke: var(--line); stroke-width: 1; }
-#history .dot { fill: var(--green); stroke: var(--bg); stroke-width: 2; }
-#history .probe { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 3; }
-#history text { fill: var(--dim); font-size: 10px; }
-#history text.read { fill: var(--fg); font-size: 11px; }
-
-/* Three rings: liquidity, strategy, token — the largest parts and the rest. */
-#hero-donuts { justify-content: flex-end; gap: 18px; }
-.donut { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.donut svg { width: 86px; height: 86px; flex: none; }
-.donut circle { fill: none; stroke-width: 5.5; stroke: currentColor; cursor: pointer; }
-.donut circle:hover { stroke-width: 7; }
-.donut text { fill: var(--dim); font-size: 4.6px; text-anchor: middle; }
-.donut ul { list-style: none; margin: 0; padding: 0; min-width: 0; font-size: 11px; line-height: 14px; }
-.donut li { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; cursor: pointer; }
-.donut li.rest { cursor: default; }
-.donut li.on .name { color: var(--yellow); }
-.donut .key { flex: none; width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
-.donut .name { color: var(--fg); overflow: hidden; text-overflow: ellipsis; max-width: 11ch; }
-.donut .pct { color: var(--dim); margin-left: auto; padding-left: 4px; }
-.c0 { color: var(--green); }
-.c1 { color: var(--blue); }
-.c2 { color: var(--yellow); }
-.c3 { color: var(--violet); }
-.c4 { color: var(--cyan); }
-.rest { color: #3d4441; }
-
-/* ---------------------------------------------------------------- panes */
-
+/* The worth stands in the exact middle of the sheet, on both axes: the bar
+   above and the bar below are one height, the columns and the rows either
+   side of the middle are equal. Everything else stands around it — what came
+   in to its left, what went out to its right, its history above, the days of
+   unlock below, the tables in the corners. */
+.sigma { --bar: 30px; flex: 1; min-height: 0; height: 100%; outline: none; }
 #main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  position: relative;
+  --core: clamp(320px, min(40vh, 26vw), 460px);
+  --flow: clamp(120px, 9.5vw, 180px);
+  grid-template-columns: minmax(0, 1fr) var(--flow) var(--core) var(--flow) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) var(--core) minmax(0, 1fr);
+  grid-template-areas:
+    "positions history history history side"
+    "positions in      core    out     side"
+    "positions unlock  unlock  unlock  side";
+  gap: 6px;
+  padding: 6px;
 }
-
-#pane-positions { border-right: 1px solid var(--line); }
-#side, #side-aggs { display: flex; flex-direction: column; min-height: 0; }
-#side-aggs { flex: 1; }
+/* The right side: the tokens, and under them the strategies and the horizons. */
+#side { grid-area: side; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+#side > .pane { flex: 0 1 auto; }
+#side > #pane-token, #side > #side-source { flex: 1 1 0; }
+#side > #pane-strategy { max-height: 32%; }
+#side > #pane-liquidity { flex-shrink: 0; }
+#pane-positions { grid-area: positions; }
+#pane-history { grid-area: history; }
+#pane-in { grid-area: in; }
+#core { grid-area: core; }
+#pane-out { grid-area: out; }
+#pane-unlock { grid-area: unlock; }
 [hidden] { display: none !important; }
 
-.pane { display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--line); }
-.pane.grow { flex: 1; }
-.pane.focused, .pane.focused-source { border-top-color: var(--cyan); }
-#side-aggs .pane.mid { max-height: 36%; }
-#side-aggs .pane[data-tab="liquidity"] { flex-shrink: 0; }
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.pane.focused, .pane.focused-source { border-color: var(--cyan); }
+/* The focused panel over the whole board: the table at its full width. */
+#main.zoom .pane.focused { position: absolute; inset: 6px; z-index: 3; max-height: none !important; }
+/* A panel that is a cell of the board is measured from the cells: all of them. */
+#main.zoom > .pane.focused { grid-area: 1 / 1 / -1 / -1; inset: 0; }
 
 .pane-title {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -132,12 +122,18 @@ a:hover { text-decoration-color: currentColor; }
   min-height: 28px;
   padding: 2px 12px;
   color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
 }
 .pane.focused > .pane-title, .pane.focused-source > .pane-title { color: var(--cyan); }
+.zoomer { margin-left: auto; padding: 0 2px; background: none; border: 0; color: var(--dim); font: inherit; cursor: pointer; }
+.zoomer:hover { color: var(--fg); }
+#filter + .zoomer { margin-left: 0; }
 
 #filter {
-  flex: 0 1 260px;
-  min-width: 80px;
+  flex: 0 1 220px;
+  min-width: 60px;
+  margin-left: auto;
   padding: 2px 8px;
   background: var(--panel);
   color: var(--fg);
@@ -149,6 +145,107 @@ a:hover { text-decoration-color: currentColor; }
 #filter::placeholder { color: var(--dim); }
 
 .scroll { flex: 1; min-height: 0; overflow: auto; }
+
+/* ----------------------------------------------------------------- core */
+
+#core { position: relative; min-width: 0; min-height: 0; }
+#rings { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#rings circle { fill: none; stroke: currentColor; stroke-width: 2.6; cursor: pointer; transition: stroke-width 0.12s; }
+#rings circle:hover, #rings circle.on { stroke-width: 3.6; }
+#rings circle.rest { cursor: default; }
+/* Three rows inside the rings; the middle one is the worth, and the rows
+   above and below it are equal, so the number is the centre itself. */
+.core-mid {
+  position: absolute;
+  inset: 13%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.core-mid > * > * { pointer-events: auto; }
+.core-up { align-self: end; padding-bottom: 6px; font-size: 11px; color: var(--dim); white-space: nowrap; }
+.core-down { align-self: start; padding-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; }
+.worth {
+  font-size: clamp(40px, calc(var(--core) * 0.135), 64px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 0 28px color-mix(in srgb, var(--green) 35%, transparent);
+}
+.worth .u { font-size: 0.42em; font-weight: 400; letter-spacing: 0; color: var(--dim); }
+/* The unit everything is counted in: each names the worth in itself, a click takes it. */
+#units { display: inline-flex; gap: 2px; }
+#units button {
+  font: inherit; color: var(--dim); background: none; border: 1px solid transparent; border-radius: 3px;
+  padding: 0 5px; line-height: 17px; cursor: pointer; white-space: nowrap;
+}
+#units button:hover { color: var(--fg); border-color: var(--line); }
+#units button.on { color: var(--cyan); border-color: var(--cyan); }
+#kinds .sep { color: var(--line); }
+.c0 { color: var(--green); }
+.c1 { color: var(--blue); }
+.c2 { color: var(--yellow); }
+.c3 { color: var(--violet); }
+.c4 { color: var(--cyan); }
+.c5 { color: #d2a8ff; }
+.rest { color: #3d4441; }
+
+/* ---------------------------------------------------------------- flows */
+
+/* What came in points at the worth from the left; what went out leaves it
+   to the right. Each is one number and the positions that made it. */
+.flow { border-color: transparent; background: none; justify-content: center; }
+.flow .pane-title { min-height: 20px; padding: 0 4px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
+.flow-arrow { padding: 0 4px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.flow.empty .flow-arrow { color: var(--line); }
+#pane-in .flow-name { color: var(--green); }
+#pane-out .flow-name { color: var(--red); }
+.flow-sum { padding: 0 4px; font-size: clamp(18px, 1.7vw, 30px); line-height: 1.25; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow.empty .flow-sum { color: var(--line); }
+.flow .scroll { flex: 0 1 auto; }
+.flow-foot { padding: 1px 4px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pane-in :is(.pane-title, .flow-sum, .flow-arrow, .flow-foot) { justify-content: flex-end; text-align: right; }
+table.flow-rows { width: auto; margin-top: 6px; font-size: 11px; }
+#pane-in table.flow-rows { margin-left: auto; }
+table.flow-rows td { padding: 0 4px; }
+table.flow-rows td.delta { display: none; }
+
+/* -------------------------------------------------------------- history */
+
+/* The history: a line over a faint field, the last point marked. */
+#history { flex: 1 1 0; height: 0; min-height: 0; width: calc(100% - 24px); margin: 0 12px 6px; display: block; overflow: visible; cursor: crosshair; }
+#history .field { fill: var(--green); opacity: 0.10; }
+#history .line { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+#history .grid { stroke: var(--line); stroke-width: 1; }
+#history .dot { fill: var(--green); stroke: var(--bg); stroke-width: 2; }
+#history .probe { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 3; }
+#history text { fill: var(--dim); font-size: 10px; }
+#history text.read { fill: var(--fg); font-size: 11px; }
+#pane-history .pane-title { font-size: 11px; }
+
+/* --------------------------------------------------------------- unlock */
+
+#unlock-bar { flex: none; margin: 2px 12px 6px; height: 10px; }
+#unlock-bar .seg { cursor: pointer; flex: 1 1 0; }
+#unlock-rows { table-layout: fixed; }
+#unlock-rows tr { cursor: pointer; }
+#unlock-rows tr.on { color: var(--yellow); }
+#unlock-rows td { overflow: hidden; text-overflow: ellipsis; }
+#unlock-rows td:nth-child(1) { width: 14ch; padding-left: 12px; }
+#unlock-rows td:nth-child(2) { width: 9ch; }
+#unlock-rows td:nth-child(4) { width: 8ch; }
+#unlock-rows td:nth-child(5) { width: 13ch; padding-right: 12px; }
+#unlock-rows td.tokens { color: var(--dim); }
+
+/* A corner too narrow for a price and its age keeps the token and its worth. */
+#pane-token { container: tokens / inline-size; }
+@container tokens (max-width: 520px) {
+  #agg-token :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
+}
 
 /* --------------------------------------------------------------- tables */
 
@@ -208,10 +305,11 @@ td.where { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
   --strategy: minmax(calc(12ch + var(--pad)), 3fr);
   --neuron: minmax(calc(var(--w-neuron) + var(--pad)), 2fr);
   --where: minmax(calc(8ch + var(--pad)), 2.6fr);
+  --unlock: minmax(calc(10ch + var(--pad)), 1.2fr);
   display: grid;
   grid-template-columns:
     minmax(calc(var(--w-token) + var(--pad)), 1fr) minmax(calc(var(--w-amount) + var(--pad)), 1.4fr) var(--neuron)
-    minmax(calc(9ch + var(--pad)), 1.2fr) var(--strategy) var(--where) var(--source)
+    var(--unlock) var(--strategy) var(--where) var(--source)
     minmax(calc(var(--w-val) + var(--pad)), 1.4fr);
 }
 #positions thead, #positions tbody, #positions tr {
@@ -233,6 +331,20 @@ td.where { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
     --strategy: minmax(calc(9ch + var(--pad)), 3fr);
     --neuron: minmax(calc(9ch + var(--pad)), 2fr);
   }
+}
+/* A corner of the board: the token, how much, when it unlocks, why it is
+   held, what it is worth. The key z opens the whole table. */
+@container positions (max-width: 700px) {
+  #positions { --source: 0px; --neuron: 0px; }
+  #positions :is(.source, .neuron) { padding: 0; visibility: hidden; }
+}
+@container positions (max-width: 470px) {
+  #positions { --unlock: 0px; }
+  #positions .unlock { padding: 0; visibility: hidden; }
+}
+@container positions (max-width: 350px) {
+  #positions { --strategy: 0px; }
+  #positions .strategies { padding: 0; visibility: hidden; }
 }
 /* The live mark hangs to the right of the number, outside it: the digits of a
    read amount stay in the column of the typed ones. */
@@ -260,9 +372,7 @@ table.agg :is(th, td):nth-child(4) { width: 15ch; }
 #agg-token tbody tr { scroll-margin-top: 26px; }
 #agg-token tr.cur { background: color-mix(in srgb, var(--cyan) 16%, transparent); color: #fff; }
 #agg-token tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--cyan); font-weight: 700; }
-#agg-token thead th { position: sticky; top: 0; background: var(--bg); color: var(--green); font-weight: 700; }
-#agg-head { overflow: hidden; border-top: 1px solid var(--line); }
-#agg-head, #side-aggs .scroll { scrollbar-gutter: stable; }
+table.agg thead th { position: sticky; top: 0; background: var(--bg); color: var(--green); font-weight: 700; }
 /* The name the positions are filtered by: in its row, and in the title that clears it. */
 table.agg tr.on { color: var(--yellow); }
 .pane-name.on, #positions-title.on { color: var(--yellow); cursor: pointer; }
@@ -277,13 +387,15 @@ table.agg tr.on { color: var(--yellow); }
 /* ------------------------------------------------------------------ bar */
 
 #bar {
-  display: grid;
-  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  flex: none;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   border-top: 1px solid var(--line);
-  min-height: 30px;
+  height: var(--bar);
+  overflow: hidden;
 }
-#keys { display: flex; flex-wrap: wrap; padding: 2px 6px; }
+#keys { display: flex; flex: none; padding: 2px 6px; }
 #keys button, .actions button {
   background: none;
   border: 0;
@@ -299,7 +411,7 @@ kbd { font: inherit; color: var(--dim); margin-right: 1px; }
 kbd::before { content: "["; }
 kbd::after { content: "]"; }
 
-#status { padding: 2px 12px; color: var(--yellow); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#status { min-width: 0; padding: 2px 12px; color: var(--yellow); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #status.error { color: var(--red); }
 #status button { background: none; border: 0; padding: 0 0 0 10px; color: var(--red); font: inherit; cursor: pointer; text-decoration: underline; }
 
@@ -391,21 +503,28 @@ a.all { display: inline-block; margin-top: 6px; color: var(--cyan); }
 
 /* ----------------------------------------------------- a narrow window */
 
+/* Under a narrow window the board is one column: the worth first, what came
+   in and went out under it, then the rest. */
 @media (max-width: 1100px) {
-  html, body { height: auto; }
-  #hero { grid-template-columns: minmax(0, 1fr); height: auto; gap: 10px; }
-  #history { height: 70px; flex: none; }
-  #hero-donuts { justify-content: center; flex-wrap: wrap; }
-  #main, #bar { display: block; }
-  #pane-positions { border-right: 0; }
+  html, body, .sigma { height: auto; }
+  #main { display: flex; flex-direction: column; }
+  #core { order: -3; width: min(100%, 420px); aspect-ratio: 1; align-self: center; --core: 380px; }
+  #side { display: contents; }
+  #side > #pane-strategy { max-height: none; }
+  #pane-in { order: -2; }
+  #pane-out { order: -1; }
+  #history { height: 90px; flex: none; }
   .scroll, #positions-scroll { overflow-x: auto; overflow-y: visible; }
-  #side-aggs .pane.mid { max-height: none; }
-  #bar { position: sticky; bottom: 0; background: var(--bg); }
+  #bar { position: sticky; bottom: 0; background: var(--bg); height: auto; }
+  #keys { flex-wrap: wrap; flex: 1; }
+  #main.zoom .pane.focused { position: fixed; inset: 0; overflow: auto; }
 }
 
-/* Under a narrower window the rings stand alone: a part still names itself
-   when the pointer is on it. */
-@media (max-width: 1500px) {
-  .donut ul { display: none; }
-  #hero-donuts { gap: 12px; }
-}
+/* A board that only shows has no keys that change it. */
+.readonly #keys :is([data-key="a"], [data-key="u"], [data-key="d"], [data-key="e"], [data-key="l"], [data-key="p"], [data-key="b"]) { display: none; }
+
+/* The page of the keys keeps its own head: the worth between two notes. */
+.hero-mid { display: flex; flex-direction: column; justify-content: center; text-align: center; min-width: 300px; }
+.hero-top { display: flex; justify-content: center; align-items: baseline; gap: 16px; }
+.hero-sub { display: flex; justify-content: center; align-items: baseline; gap: 14px; }
+.keys-page .worth { font-size: 52px; line-height: 1.15; text-shadow: none; }

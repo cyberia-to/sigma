@@ -99,6 +99,16 @@ pub enum Unlock {
 }
 
 impl Unlock {
+    /// The name a day of unlock goes by on the page and in a filter: `now`
+    /// for what is liquid already, `never`, or the day.
+    pub fn key(self, today: NaiveDate) -> String {
+        match self {
+            Unlock::Never => "never".to_string(),
+            Unlock::At(day) if day > today => day.to_string(),
+            _ => "now".to_string(),
+        }
+    }
+
     /// What a cell of the file or a typed field says. The words of the old
     /// file — month, quarter, year, decade — become that far from `today`.
     pub fn parse(s: &str, today: NaiveDate) -> Option<Unlock> {
