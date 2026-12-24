@@ -1,7 +1,7 @@
 ---
 title: sigma — the sum
 tags: sigma, cy, spec, core
-alias: sigma spec, token registry, three measurements
+alias: sigma spec, the sum
 crystal-type: spec
 crystal-domain: cyber
 status: draft
@@ -11,141 +11,120 @@ date: 2026-12-24
 
 ## the one thing
 
-sigma shows the total balance of a neuron, valued in a token. everything else on this page exists to make that number true and to let the owner decide what "true" means.
+sigma shows the sum of what an [[cyb/avatar|avatar]] holds — one name, many [[neuron|neurons]], on every network — valued in a token. everything else in this specification exists to make that number true, to say how it became what it is, and to say when it can leave.
 
-## the registry
+## three natures
 
-sigma keeps the owner's registry of tokens. a token is any denomination the [[cybergraph]] can carry in a [[cyberlink]]'s box, fungible or not: a coin of [[tok]] (TSP-1), a card (TSP-2), a foreign asset the owner chooses to track. an entry is
+every statement in sigma is of one of three natures, and sigma never lets one pass for another.
 
-```
-token      the particle that names it
-kind       coin | card
-unit       the smallest count, and the scale it is shown in
-price      a method
-balance    a method
-supply     a method
-```
+- measured — read from the world by a method, at a moment, with its provenance. taking the measurements of everything held is an inventory, and sigma takes it continuously.
+- said — given by the owner or by an agent on his behalf: a name, a day, a reason. a said thing is never checked against the world, only against what was measured around it.
+- derived — computed from the two above and from nothing else. a derived number is recomputed, never stored as a fact.
 
-the registry is born with one entry, cx, the default measure; every other entry is the owner's, kept in the book of the neuron: adding a token is a cyberlink from the neuron's name to the token's particle under the sigma dialect, and so is changing a method. two neurons may value the same token by different rules and both are right for their own sum.
-
-## the position
-
-a position is the balance of one token on one [[neuron]], with the key that controls that neuron. it is the row of sigma: everything the owner sees is a sum of positions.
-
-```
-token      the entry of the registry it is counted in
-neuron     the address the balance lies on
-source     the name of the key that controls the neuron, as the owner calls it
-amount     the balance, by the token's balance method
-unlock     the day the position can be moved, or nothing, or never
-strategy   the strategies it belongs to
-where      the apps that open it: osx, android, chrome, terminal
-```
-
-token, neuron and source together name a position: the same token on another neuron, or the same neuron under another key, is another position. the source is a name of the owner's own choosing and carries a link to the key itself; sigma never reads the key.
-
-## the unlock
-
-liquidity is a day. `unlock` holds the day a position can be moved — the end of a vesting, of an unbonding, of a lease. a position with no day is liquid now. a position that will not be sold — a name, a seat, a share in a thing that has no market — says `never`.
-
-the horizon is read off the day and is never typed: `now` when the day has come or none is set, then `month`, `quarter`, `year`, `decade` by the days left (31, 92, 366, 3660), and `never`. the horizon of a position moves by itself as its day comes closer; the sum by horizon is how much of the worth can leave and when.
-
-## the strategy
-
-a strategy is a set of positions the owner holds for one reason: `pow`, `escape`, `cash`. a position may belong to several and stands whole under each, so the sums by strategy add up to more than the worth; the share of a strategy is its positions over the worth. a strategy is a name and nothing else: it has no method and no balance of its own.
-
-## what came in and what went out
-
-a movement is a change of the amount of one position: the reader of its chain saw another balance, or the owner typed another number, or the position was added or deleted. each movement keeps the moment, the position, the change, its worth at that moment, and how it was seen (`chain` or `hand`).
-
-over a window — thirty days by default — the movements of each position are netted: a position whose amount ended higher came in, lower went out, the same did neither. the two sums stand either side of the worth. what is promised and has not moved yet — a rent, a salary, a bill — is a line the owner writes, with its direction, its worth and its day or `monthly`; it is shown as promised beside what moved.
-
-a movement says that an amount changed and never why: a purchase, a reward and a transfer between two of the owner's own neurons look alike, the last as one position going out and another coming in. cost basis and yield stay the [[cy/specs/log|log]]'s business.
-
-## the three measurements
-
-every measurement is taken **of a token, on a neuron, at a moment**, and each token answers through its own method.
-
-| measurement | question | signature |
+| entity | nature | in one line |
 |---|---|---|
-| price | what is one unit of this token worth in that token | `price(token, in: token, at: moment) → amount` |
-| balance | how much of this token does this neuron hold | `balance(token, neuron, at: moment) → amount` |
-| supply | how much of this token exists | `supply(token, at: moment) → amount` |
+| [token](token.md) | said | what is counted: an entry of the registry, a coin or a card, with its three methods |
+| [key](key.md) | said | what controls a neuron, by the name the owner calls it |
+| [measurement](measurement.md) | measured | a price, a balance or a supply, taken by a method at a moment |
+| [position](position.md) | measured, carrying what is said of it | one token on one neuron under one key |
+| [unlock](unlock.md) | said | the day a position can be moved |
+| [strategy](strategy.md) | said | a set of positions held for one reason |
+| [movement](movement.md) | derived | the difference of two balances of one position |
+| [entry](entry.md) | said, and checkable | a link from a movement to its other side: another movement, or a reason |
+| [promise](promise.md) | said | a movement that is expected and has not happened |
+| [value](value.md) | derived | balance × price; the sum; its change by the market |
+| [board](board.md) | a face | the sum in the middle of a sheet, the rest around it |
+| [book](book.md) | a place | the files of one owner, apart from the app |
 
-a method is a rule that produces the number, and its provenance travels with the number: sigma reports the value and the tier it came from (proof-verified, anchor-verified, unproven, typed by hand), never the value alone. the tiers are those of [[cy/specs/state|state]].
+## how they hold together
 
-## methods
+```
+                 token ──────────── method ───────────┐
+                   │                                   ▼
+   key ─ controls ─ neuron                      measurement
+                   │                         price · balance · supply
+                   └──── position ◀── amount: the last balance ─┘
+                          │   │   │
+              said of it: │   │   └─ strategy   (a set of positions)
+                unlock ───┘   │
+                              ▼
+        two balances ──▶ movement ──▶ entry ──▶ another movement
+                              │                 or a reason ◀── promise
+                              ▼
+          balance × price ──▶ value ──▶ the sum ──▶ history
+```
 
-a token may use any method for any measurement. the standard set ships with sigma; the owner may write others as [[rune]] cells.
+read from the top: a token says how it is measured; a measurement of balance on a neuron makes a position; the owner says of a position when it unlocks and why it is held; two balances of one position make a movement; an entry says what the movement was; balance times price is value, and the values of a set of positions are its sum.
 
-price
-- `book` — the price the neuron's own book records for the token (the last box it moved, or a price link the neuron wrote)
-- `market` — a quote from a named market or oracle, with the quote's identity and age
-- `formula` — a rule over other measurements: a share of a supply, a basket, a bonding curve, a fixed ratio to another token
-- `hand` — a number the owner typed; the honest default for a token nobody quotes
+## three times
 
-balance
-- `book` — the sum of the neuron's boxes in the token, read from the [[cybergraph]] (the only balance that is provable)
-- `chain` — a balance answered by a network the token lives on, through [[cy/specs/state|state]]
-- `hand` — for what is held off any book
+the sum stands in the present, and the rest of sigma is arranged around it in time.
 
-supply
-- `conservation` — mints minus burns per [[tok]]'s conservation law; provable for tok coins
-- `chain` — the supply a network reports
-- `fixed` — a cap or a declared number
-- `hand`
+- now — measurements, positions, the sum. what is held and what it is worth.
+- before — movements, entries, the change of value by the market, history. how the sum became what it is.
+- ahead — unlocks and promises. when the sum can leave, and what is expected to come and go.
 
-turnover is not a measurement: it is the difference of two balances, kept as a movement.
+the [board](board.md) is this arrangement drawn: the sum in the middle, what came in at its left and what went out at its right, history above, the days ahead below.
 
-## the derived quantities
+## laws
 
-with three measurements every token yields the rest without a fourth method:
+1. the sum is `Σ balance × price` over positions, and nothing else enters it.
+2. a balance comes from a measurement. no entry, movement or promise changes an amount; they explain it.
+3. every number carries its method, its moment and its tier. a number without them is shown as unknown.
+4. the movements of a position add up to the difference of its balances, exactly: they are that difference.
+5. every movement is explained by entries or stands unexplained, in the open: `explained + unexplained = moved`.
+6. an entry balances: the values of its two sides are equal and opposite, and what is left over is itself a movement to explain.
+7. over any period and any set of positions, `sum now − sum then = came in − went out + the market`.
+8. what is said never overwrites what is measured, and what is derived is never kept as a fact.
+9. the book of an owner is his alone: no name of a key, neuron or amount leaves it.
 
-- **value** of a holding: `balance(t, n) × price(t, in: k)` for any numeraire k
-- **the sum**: `Σ_t balance(t, n) × price(t, in: k)` over the registry — the number sigma exists for
-- **share**: `balance(t, n) / supply(t)` — how much of a token this neuron is
-- **capitalisation**: `supply(t) × price(t, in: k)`
-- **the price of a token in any other**: `price(a, in: b) = price(a, in: k) / price(b, in: k)` for any k both are priced in; a token priced only by `hand` prices everything else through that hand
+## measurement and the double entry
 
-the numeraire k defaults to **cx**, the [[century index]]: a fixed basket of eight world assets (BTC, ETH, gold, CNY, USD, copper, oil, uranium), measured in itself constant, so a sum in cx keeps its meaning across years and across neurons. cx is a `formula` token in every registry from birth: its price in any leg is the published fix of the basket, its supply is undefined (it is a unit, not a coin), its balance is a holding of the [[cx|cx token]] where one exists. the owner may set any other token as numeraire; the sum in a coin of the neuron's own book is the same computation with a different k.
+sigma is built on measurement: the inventory is the truth, and it needs no bookkeeper. the double entry of accounting is the same world told the other way — from the movements up — and sigma holds it as a layer that may be empty.
 
-## what sigma is not
+| in accounting | in sigma |
+|---|---|
+| the count of the warehouse | [measurement](measurement.md) |
+| an account of an asset | [position](position.md) |
+| an account of income or expense | a reason of an [entry](entry.md) |
+| a posting | [movement](movement.md) |
+| a journal entry | [entry](entry.md) |
+| the books balance | nothing stands unexplained |
+| the balance sheet | the sum |
+| a budget | [promises](promise.md) |
 
-- not a wallet: it holds nothing and signs nothing; [[cy/specs/vault|vault]] holds and signs, sigma spends by asking it
-- not a market: it never quotes, it reads quotes
-- not an accountant: it keeps that an amount changed, and leaves yield and cost basis to whoever derives them from the log
+the difference is the direction of trust. accounting derives the balance from the entries and counts the warehouse to find its mistakes. sigma counts first and asks the entries only for the reason. with no entry written, sigma is whole and every movement is unexplained; with every entry written, it is a set of books that cannot drift from what is held.
+
+## boundaries
+
+- [[cy/specs/vault|vault]] holds and signs; sigma reads, and spends only by asking it.
+- markets and oracles quote; sigma reads a quote with its identity and its age.
+- the [[cy/specs/log|log]] keeps what the avatar did; sigma keeps what its holdings became, and an entry may point into the log as its evidence.
 
 ## surfaces
 
-one registry, one board. the board is specified in [interface](interface.md): the worth in the middle of the sheet, what came in to its left, what went out to its right, its history above, the days of unlock below, the tables at the sides. it is one module drawn from one document, so every face is the same face: the page of the service on the owner's machine, the sigma screen of the apparatus, the sigma world in [[cyb]]. `sigma` in a terminal prints the same table; a cell may ask any measurement by name. the number on the page is last known and the method runs behind it ([[cyb/parts/live|live]]).
-
-## places
-
-the app and the holdings of one owner live apart.
-
-- `sigma` — this repository: the specification, the service and the terminal in Rust, the board in `web/`, the checks in `scripts/`. it holds no position of anybody.
-- the database — a directory of the owner, `~/my-sigma` by default: the positions, the movements, the history, the keys of the readers. its files are in [database](database.md). it is private and is never a part of this repository.
-- another app shows sigma by mounting the board on its own document: it imports `web/app.js` and `web/style.css` and hands `Sigma.mount` a source. the apparatus does this for the treasury of the company.
+one registry, one board, one document behind it. the page of the service on the owner's machine, a screen of another app and the sigma world in [[cyb]] draw the same [board](board.md) from the same document; `sigma` in a terminal prints the same table; a cell may ask any measurement by name. the number on the page is last known and the method runs behind it ([[cyb/parts/live|live]]).
 
 ## implemented
 
-| of the specification | in the code |
+the code arrives beside this specification by its own pull request.
+
+| entity | state |
 |---|---|
-| position, unlock, horizon, strategy, kind | `src/data/position.rs`, `src/data/portfolio.rs` |
-| balance `chain` | sixteen readers in `src/price/`, one per network; `●` beside the amount |
-| balance `hand` | the amount typed in the form |
-| price `market` | CoinGecko, CoinMarketCap, Osmosis, SafeTrade, OpenSea and others, cached with their age |
-| price `hand` | `price_eth` of the position, kept when no market answers |
-| movements, the window | `src/movement.rs` |
-| the board | `web/`, [interface](interface.md) |
-| the numeraire | USD, BTC and ETH, one click apart; cx is not counted yet |
-| supply, share, capitalisation | the columns are kept in the file and are not shown |
-| `book`, `conservation`, the registry as cyberlinks | not yet: they need the [[cybergraph]] |
+| measurement | balance by `chain` (sixteen networks) and `hand`; price by `market` and `hand`; tiers are not carried yet |
+| token | the registry is implicit: a token is whatever a position names; kind is kept on the position |
+| key | a name on the position; sums and concentration by key |
+| position, unlock, strategy | whole |
+| movement | whole for the page; the terminal writes none |
+| entry | specified, not built: every movement stands unexplained |
+| promise | read and summed over the window; not yet tied to the movements that keep it |
+| value | the sum, history, units USD · BTC · ETH; the market's part is not shown apart; cx is not counted; supply, share and capitalisation are kept and not shown |
+| board | whole |
+| book | whole, as plain files; the registry as [[cyberlink|cyberlinks]] waits for the [[cybergraph]] |
 
 ## open
 
-- the sigma dialect of [[neural]]: the exact sentences for "register token", "set method", "price in"
-- which methods are provable: `book` and `conservation` today; `market` never; `formula` when the inputs are
-- cx as the default numeraire of the board: the fix is published at cx.cyberia.my and is not read yet
-- a unlock that is a delay and not a day: an unbonding of 21 days counted from the moment the owner asks has no day until then
-- a transfer between two of the owner's own neurons: today it is one position out and one in
+- the sigma dialect of [[neural]]: the sentences for "register token", "set method", "price in", "this movement was that"
+- which methods are provable: `book` and `conservation` today; `market` never; `formula` when its inputs are
+- who writes entries: the owner by hand, an agent from the record of the network, or both with the owner confirming
+- cx as the default numeraire of the board: the fix is published and is not read yet

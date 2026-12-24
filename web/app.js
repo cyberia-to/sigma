@@ -1,6 +1,6 @@
 // sigma as a module. `Sigma.mount(element, source, options)` draws the whole
 // board into any element — the page of the service, or a screen of another
-// app — from a source that hands it the state document (specs/interface.md).
+// app — from a source that hands it the state document (specs/board.md).
 // No number is computed here.
 'use strict';
 

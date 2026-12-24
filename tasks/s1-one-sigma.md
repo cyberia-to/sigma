@@ -14,15 +14,15 @@ the owner, 2026-12-24: there were three sigmas — the one grown from the portfo
 
 | asked | stands |
 |---|---|
-| a position is the balance of a token on a neuron, with a link to its key | `specs/sigma.md` § the position; `src/data/position.rs` |
-| liquidity is a day of unlock ahead; none means liquid now | § the unlock; the `unlock` column; the horizon is read off the day |
-| a strategy is several positions together | § the strategy |
-| what came in and what went out | § what came in and what went out; `src/movement.rs`, `movements.csv` |
-| coin and card | `kind` of a position; coins and cards over the worth |
-| the three descriptions become one | `specs/sigma.md`, `specs/interface.md`, `specs/database.md` |
-| the app here, the database apart | § places; `--db`, `~/my-sigma` |
-| the apparatus imports the app | `Sigma.mount(element, source)`; the source over the apparatus's ledger is the apparatus's task |
-| the worth in the middle, the rest around it | `specs/interface.md`; `web/`; measured by `scripts/check_page.js` |
+| a position is the balance of a token on a neuron, with a link to its key | `specs/position.md`, `specs/key.md`; `src/data/position.rs` |
+| liquidity is a day of unlock ahead; none means liquid now | `specs/unlock.md`; the `unlock` column; the horizon is read off the day |
+| a strategy is several positions together | `specs/strategy.md` |
+| what came in and what went out | `specs/movement.md`, `specs/promise.md`; `src/movement.rs`, `movements.csv` |
+| coin and card | `specs/token.md`; `kind` of a position; coins and cards over the sum |
+| the three descriptions become one | `specs/sigma.md` and a page for every entity, on main (c977139) |
+| the app here, the database apart | `specs/book.md`; `--db`, `~/my-sigma` |
+| the apparatus imports the app | `Sigma.mount(element, source)` (`specs/board.md`); held by the owner, 2026-12-24, until measurement and the double entry are settled |
+| the worth in the middle, the rest around it | `specs/board.md`; `web/`; measured by `scripts/check_page.js` |
 
 ## decided on the way
 
@@ -35,5 +35,5 @@ the owner, 2026-12-24: there were three sigmas — the one grown from the portfo
 
 - cx as the default numeraire of the board.
 - an unlock that is a delay and not a day.
-- the source over the apparatus's ledger (`D.money`, `D.cash`), in the apparatus.
+- entries: the double entry as a layer over measurement (`specs/entry.md`), specified and not built.
 - the terminal writes no movement yet: an amount typed there is seen by the page as a file changed by another hand.
