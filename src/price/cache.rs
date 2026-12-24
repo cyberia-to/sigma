@@ -18,9 +18,7 @@ pub struct PriceCache {
 
 impl PriceCache {
     pub fn cache_path() -> PathBuf {
-        let dir = dirs::home_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join(".sigma");
+        let dir = crate::db::dir();
         std::fs::create_dir_all(&dir).ok();
         dir.join("price_cache.json")
     }

@@ -6,9 +6,7 @@ use tokio::sync::mpsc;
 use super::coingecko::PriceData;
 
 fn config_dir() -> PathBuf {
-    dirs::home_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join(".sigma")
+    crate::db::dir()
 }
 
 fn load_cmc_api_key() -> Option<String> {

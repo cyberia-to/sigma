@@ -1,5 +1,5 @@
 //! What the positions were worth, hour by hour: one line per repricing in
-//! `~/.sigma/history/<file>.csv` — `time,usd,eth,btc`. The page draws it. The
+//! `history/<file>.csv` of the database — `time,usd,eth,btc`. The page draws it. The
 //! lines written before bitcoins were counted have no fourth number.
 
 use chrono::{DateTime, NaiveDate, Utc};
@@ -24,10 +24,9 @@ fn stem(data_path: &Path) -> &str {
     data_path.file_stem().and_then(|s| s.to_str()).unwrap_or("positions")
 }
 
-/// `~/.sigma/history/<stem>.csv` for a positions file.
+/// `history/<stem>.csv` of the database for a positions file.
 pub fn path_for(data_path: &Path) -> Option<PathBuf> {
-    let home = dirs::home_dir()?;
-    Some(home.join(".sigma").join("history").join(format!("{}.csv", stem(data_path))))
+    Some(crate::db::file("history").join(format!("{}.csv", stem(data_path))))
 }
 
 fn parse_line(line: &str) -> Option<Point> {
@@ -113,7 +112,7 @@ pub fn seed_from_backups(path: &Path, data_path: &Path, backups: &Path) -> usize
 // ------------------------------------------------------------------ parts
 //
 // Beside the worth of the whole, each repricing keeps the worth of every
-// position — `~/.sigma/history/<file>.parts.csv`, `time,source,token,neuron,usd,eth`
+// position — `history/<file>.parts.csv`, `time,source,token,neuron,usd,eth`
 // — so that the history of a filter can be drawn: the worth, point by point,
 // of the positions the filter shows now.
 
@@ -132,10 +131,9 @@ pub struct Part {
     pub eth: Decimal,
 }
 
-/// `~/.sigma/history/<stem>.parts.csv` for a positions file.
+/// `history/<stem>.parts.csv` of the database for a positions file.
 pub fn parts_path_for(data_path: &Path) -> Option<PathBuf> {
-    let home = dirs::home_dir()?;
-    Some(home.join(".sigma").join("history").join(format!("{}.parts.csv", stem(data_path))))
+    Some(crate::db::file("history").join(format!("{}.parts.csv", stem(data_path))))
 }
 
 /// Add the worth of every position that is worth something, at one time.

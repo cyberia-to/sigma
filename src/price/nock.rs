@@ -5,7 +5,7 @@ use super::lighter::BalanceOverride;
 /// 1 NOCK = 2^16 nicks.
 const NICKS_PER_NOCK: u64 = 65536;
 
-/// API key for nockblocks.com: env NOCKBLOCKS_API_KEY or ~/.sigma/nockblocks.key.
+/// API key for nockblocks.com: env NOCKBLOCKS_API_KEY or `nockblocks.key` of the database.
 fn api_key() -> Option<String> {
     if let Ok(k) = std::env::var("NOCKBLOCKS_API_KEY") {
         let k = k.trim().to_string();
@@ -13,7 +13,7 @@ fn api_key() -> Option<String> {
             return Some(k);
         }
     }
-    let path = dirs::home_dir()?.join(".sigma").join("nockblocks.key");
+    let path = crate::db::file("nockblocks.key");
     let k = std::fs::read_to_string(path).ok()?.trim().to_string();
     if k.is_empty() { None } else { Some(k) }
 }

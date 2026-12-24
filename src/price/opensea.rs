@@ -1,15 +1,11 @@
 use rust_decimal::Decimal;
-use std::path::PathBuf;
 use std::str::FromStr;
 use tokio::sync::mpsc;
 
 use super::coingecko::PriceData;
 
 fn load_opensea_api_key() -> Option<String> {
-    let path = dirs::home_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join(".sigma")
-        .join("config.json");
+    let path = crate::db::file("config.json");
     let data = std::fs::read_to_string(path).ok()?;
     let v: serde_json::Value = serde_json::from_str(&data).ok()?;
     v.get("opensea_api_key").and_then(|k| k.as_str()).map(|s| s.to_string())

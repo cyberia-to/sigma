@@ -1,7 +1,9 @@
 mod app;
 mod data;
+mod db;
 mod event;
 mod history;
+mod movement;
 mod price;
 mod refresh;
 mod ui;
@@ -26,22 +28,18 @@ use price::cache::PriceCache;
 use price::{coingecko, eth, lighter, nock};
 use refresh::Targets;
 
-const DEFAULT_DATA: &str = "positions.csv";
-
-/// `sigma [csv]` is the terminal; `sigma serve [--port N] [csv]` is the same
-/// portfolio as a page on localhost.
+/// `sigma [--db dir] [csv]` is the terminal; `sigma serve [--port N] [--db dir]
+/// [csv]` is the same portfolio as a page on localhost. The database is a
+/// directory of the owner, `~/my-sigma` when none is named.
 #[tokio::main]
 async fn main() -> Result<()> {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("serve") {
         args.remove(0);
-        return web::serve(args).await;
+        let data_path = db::from_args(&mut args).map_err(anyhow::Error::msg)?;
+        return web::serve(args, data_path).await;
     }
-    let data_path = args
-        .into_iter()
-        .next()
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(DEFAULT_DATA));
+    let data_path = db::from_args(&mut args).map_err(anyhow::Error::msg)?;
     tui(data_path).await
 }
 
