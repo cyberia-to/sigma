@@ -14,13 +14,13 @@ the owner, 2026-12-24: there were three sigmas — the one grown from the portfo
 
 | asked | stands |
 |---|---|
-| a position is the balance of a token on a neuron, with a link to its key | `specs/position.md`, `specs/key.md`; `src/data/position.rs` |
+| a position is the balance of a token on a neuron, with a link to its key | `specs/position.md`, `specs/custody.md`; `src/data/position.rs` |
 | liquidity is a day of unlock ahead; none means liquid now | `specs/unlock.md`; the `unlock` column; the horizon is read off the day |
 | a strategy is several positions together | `specs/strategy.md` |
 | what came in and what went out | `specs/movement.md`, `specs/promise.md`; `src/movement.rs`, `movements.csv` |
-| coin and card | `specs/token.md`; `kind` of a position; coins and cards over the sum |
+| coin and card | `specs/method.md`; `kind` of a position; coins and cards over the sum |
 | the three descriptions become one | `specs/sigma.md` and a page for every entity, on main (c977139) |
-| the app here, the database apart | `specs/book.md`; `--db`, `~/my-sigma` |
+| the app here, the database apart | `specs/files.md`; `--db`, `~/my-sigma` |
 | the apparatus imports the app | `Sigma.mount(element, source)` (`specs/board.md`); held by the owner, 2026-12-24, until measurement and the double entry are settled |
 | the worth in the middle, the rest around it | `specs/board.md`; `web/`; measured by `scripts/check_page.js` |
 
