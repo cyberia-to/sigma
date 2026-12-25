@@ -5,57 +5,72 @@ alias: sigma position
 crystal-type: spec
 crystal-domain: cyber
 status: draft
-date: 2026-12-24
+date: 2026-12-25
 ---
 # position
 
-one [token](token.md) on one [[neuron]] under one [key](key.md). the row of sigma: everything the owner sees is a sum of positions.
+one token on one [[neuron]]. the row of [sigma](sigma.md): everything the avatar sees is a sum of positions.
 
 ## what it is
 
-```
-token      the entry of the registry it is counted in
-neuron     the address the balance lies on
-key        what controls that neuron
-amount     the last balance measured
-unlock     said: the day it can be moved
-strategy   said: the reasons it is held for
-where      said: the apps that open it — osx, android, chrome, terminal
-```
+a position is a pair, `@n:$t`, and the pair is a [[particle]]: the [[cybergraph/specs/axon|axon]] of the link from the neuron to the token. it needs no record of its own. it exists when the book holds that link, and everything known of it hangs on its particle:
 
-the first three name the position. the amount is [measured](measurement.md). the last three are [said](sigma.md) of it by the owner and change nothing in the sum.
+| on the position | nature | page |
+|---|---|---|
+| its balances, one after another | measured | [measurement](measurement.md) |
+| the day it unlocks | measured or said | [unlock](unlock.md) |
+| the strategies it serves | said | [strategy](strategy.md) |
+| how its balance is taken | said | [method](method.md) |
+
+what controls the neuron is no part of the position. it is a fact about the neuron, kept by [[cy/specs/soul|soul]] and [[vault]], and read through [custody](custody.md).
+
+## on the book
+
+a position is the boxes of a neuron in a token. the book proves its amount.
+
+## outside the book
+
+a position is a neuron the avatar holds or watches on a foreign network, and a token there. its amount is the last balance stated.
 
 ## rules
 
-- token, neuron and key together are the identity. the same token on another neuron, or the same neuron under another key, is another position.
-- the amount is the last balance and nothing else. the owner who knows better types a balance — a measurement by `hand` — and never a correction.
-- a position begins with its first balance and ends when it is removed. both are [movements](movement.md): from nothing, and to nothing.
+- the amount of a position is its last known balance and nothing else. the avatar that knows better states a balance by `hand`, never a correction.
+- a position begins with its first balance and ends with a balance of nothing. both are [movements](movement.md).
 - a debt is a position whose amount is below zero. it is measured like any other and lowers the sum.
+- a card held is a position of amount one. cards of one class on one neuron may be read together, as a count.
 - positions have no order of their own. they are shown by value, largest first.
 
 ## sets
 
-every name in sigma names a set of positions: a token, a key, a [strategy](strategy.md), a kind, a day of [unlock](unlock.md) or its horizon. every number of sigma — a sum, a share, what came in, a history — is taken over a set, and the whole is the set of all. this is why one click on any name answers the same questions about a part as the board answers about the whole.
+every name in sigma names a set of positions: a token, a neuron, a network, a custody, a [strategy](strategy.md), coin or card, a day of [unlock](unlock.md) or its horizon. every number of sigma is read over a set, and the whole is the set of all. this is why one click on any name asks the board about a part what the board answers about the whole.
 
-## operations
+## read as
 
-add, with a first balance; update the balance; edit what is said of it; remove. each is one act on one position, refused when the list changed under it.
+- the positions of the avatar: every pair with a last known balance other than nothing
+- for each: amount, moment, tier, value, unlock, horizon, strategies, custody
 
-## kept
+## clauses
 
-a row of `positions.csv` in the [book](book.md):
+### SIGMA-POS-1 · a position is its pair
 
-```
-source,token,kind,unlock,strategy,amount,price_eth,valuation_eth,valuation_usd,pieces,supply,cap,osx,android,chrome,terminal,neuron
-```
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-POS-1.1 | positive | balances stated for `@a:$atom` and `@b:$atom` | the positions are read | two positions |
+| SIGMA-POS-1.2 | positive | the secret of `@a` is replaced in vault | the positions are read | the same positions, with their pasts |
 
-`source` is the key; `price_eth` and the two valuations are the last [value](value.md), kept so the file reads alone; `pieces`, `supply` and `cap` belong to the token and wait for its registry. the file is read by its headings, in any order, and a file of before opens unchanged.
+### SIGMA-POS-2 · the amount is the last balance
 
-## shown
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-POS-2.1 | positive | `@a:$atom balance $[100 atom] by #chain`, later `$[80 atom] by #hand` | the position is read | 80, `hand` |
+| SIGMA-POS-2.2 | positive | a last balance of `$[0 atom]` | the positions are read | the pair is absent; its past is still read by name |
 
-the table at the left of the [board](board.md): token, amount, neuron, unlock, strategy, where, key, value. the neuron is a link to its explorer; a token, an unlock or a strategy in a row filters by itself.
+### SIGMA-POS-3 · a debt lowers the sum
+
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-POS-3.1 | positive | positions of 100 and −30 in a token priced at 1 | the sum is read | 70 |
 
 ## open
 
-- a position as a [[particle]]: the link of token, neuron and key
-- what is said of a position as cyberlinks, so that another face of the avatar reads the same unlock and strategy
+- where the apps that open a position are said: the `osx`, `android`, `chrome`, `terminal` words of today's file are links from the neuron to an app, and belong to the neuron

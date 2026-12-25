@@ -5,126 +5,163 @@ alias: sigma spec, the sum
 crystal-type: spec
 crystal-domain: cyber
 status: draft
-date: 2026-12-24
+date: 2026-12-25
 ---
 # sigma — the sum
 
 ## the one thing
 
-sigma shows the sum of what an [[cyb/avatar|avatar]] holds — one name, many [[neuron|neurons]], on every network — valued in a token. everything else in this specification exists to make that number true, to say how it became what it is, and to say when it can leave.
+sigma shows the sum of what an [[cyb/avatar|avatar]] holds — one name, many [[neuron|neurons]], on every [[cybergraph/specs/network|network]] — valued in a token. everything else here exists to make that number true, to say how it became what it is, and to say when it can leave.
+
+[[tok]] names the thing itself: a sigma is a configuration of coins held by cards. this specification is how an avatar sees its own.
+
+## subject and ground
+
+the subject is the avatar: the attachments of one home, as [[cy/specs/soul|soul]] records them — a neuron on a network, held by `control` or only by `watch`. sigma sums over all of them.
+
+sigma keeps no store. it speaks into the [[cy/specs/memory|book]] of the avatar and reads the book back. every sentence of sigma is a [[cybergraph/specs/signal|signal]] delivered to the avatar's private network, which is where a signal lands unless its author says otherwise. nothing of sigma is public until the avatar opens it.
+
+## two grounds
+
+everything sigma counts stands on one of two grounds, and each entity is told on both.
+
+- on the book — tokens of [[tok]] held in [[cybergraph/specs/box|boxes]]. here the book is the measure: a balance is read and proved, a movement is a pay, and its two sides are one [[cyberlink]].
+- outside the book — a foreign network, a custodian, a drawer. here the avatar states what it saw, and every statement carries how far it can be trusted.
+
+| | on the book | outside the book |
+|---|---|---|
+| balance | read from the boxes, proved | stated by a method, with a tier |
+| price | the last trade: two pays of one intent | a quote, stated with its age |
+| supply | mints less burns | stated |
+| movement | a pay: one box leaves, one arrives | the step between two stated balances |
+| entry | the pay itself, with the intent that asked for it | a `causes` link, said and checkable |
+| unlock | a lock and its release | a day, said |
+| promise | an intent, or a pay on a schedule | an expectation, said |
+
+the outside shrinks as networks become readable by proof; no entity changes when it does. the tier of its numbers rises.
 
 ## three natures
 
-every statement in sigma is of one of three natures, and sigma never lets one pass for another.
+| nature | what | in the book |
+|---|---|---|
+| measured | a number taken at a moment by a [method](method.md), carrying a tier from proved to typed by hand | a statement of fact, or a read of the book itself |
+| said | what the avatar wills or knows of its holdings: a day, a strategy, a reason, an expectation | a statement of will |
+| read | everything computed from the two above | a query; never written |
 
-- measured — read from the world by a method, at a moment, with its provenance. taking the measurements of everything held is an inventory, and sigma takes it continuously.
-- said — given by the owner or by an agent on his behalf: a name, a day, a reason. a said thing is never checked against the world, only against what was measured around it.
-- derived — computed from the two above and from nothing else. a derived number is recomputed, never stored as a fact.
+sigma never lets one nature pass for another: a said thing changes no number, and a read thing is never kept as a fact.
+
+## the entities
 
 | entity | nature | in one line |
 |---|---|---|
-| [token](token.md) | said | what is counted: an entry of the registry, a coin or a card, with its three methods |
-| [key](key.md) | said | what controls a neuron, by the name the owner calls it |
-| [measurement](measurement.md) | measured | a price, a balance or a supply, taken by a method at a moment |
-| [position](position.md) | measured, carrying what is said of it | one token on one neuron under one key |
-| [unlock](unlock.md) | said | the day a position can be moved |
-| [strategy](strategy.md) | said | a set of positions held for one reason |
-| [movement](movement.md) | derived | the difference of two balances of one position |
-| [entry](entry.md) | said, and checkable | a link from a movement to its other side: another movement, or a reason |
-| [promise](promise.md) | said | a movement that is expected and has not happened |
-| [value](value.md) | derived | balance × price; the sum; its change by the market |
-| [board](board.md) | a face | the sum in the middle of a sheet, the rest around it |
-| [book](book.md) | a place | the files of one owner, apart from the app |
+| [measurement](measurement.md) | measured | a balance, a price or a supply, taken at a moment |
+| [method](method.md) | said | how the avatar has chosen to measure a token |
+| [position](position.md) | measured | one token on one neuron: the pair, as a particle |
+| [unlock](unlock.md) | measured on the book, said outside | the day a position can move |
+| [strategy](strategy.md) | said | a word the avatar hangs on positions it holds for one reason |
+| [movement](movement.md) | read | a balance against the one before it |
+| [entry](entry.md) | proved on the book, said outside | what caused a movement: another movement, or a reason |
+| [promise](promise.md) | said | a movement that is expected |
+| [value](value.md) | read | balance × price; the sum; the market; history |
+| [custody](custody.md) | a join | what controls each neuron, by [[vault]] and soul |
+| [board](board.md) | a face | the sum in the middle of a sheet |
+
+the words and sentences that carry them are the [dialect](dialect.md).
 
 ## how they hold together
 
 ```
-                 token ──────────── method ───────────┐
-                   │                                   ▼
-   key ─ controls ─ neuron                      measurement
-                   │                         price · balance · supply
-                   └──── position ◀── amount: the last balance ─┘
-                          │   │   │
-              said of it: │   │   └─ strategy   (a set of positions)
-                unlock ───┘   │
-                              ▼
-        two balances ──▶ movement ──▶ entry ──▶ another movement
-                              │                 or a reason ◀── promise
-                              ▼
-          balance × price ──▶ value ──▶ the sum ──▶ history
+        @neuron ──────▶ $token             the pair is a particle: the position
+              └─ position ─┘
+                    │
+     measured:      ├─ balance ▶ $[amount token]  by #method     ── a statement
+     said:          ├─ unlocks ▶ #day
+                    └─ serves  ▶ #strategy
+
+     $token ─ price ▶ $[amount token]  by #method
+     $token ─ supply ▶ $[amount token] by #method
+
+     statement ◀─ causes ─ another statement, or a #reason
+     #reason ─ promises ▶ $[amount token]         ahead: expected in; the link turned, expected out
+
+     read:  movement = a balance against the one before it
+            value    = balance × price          sum = Σ value over a set
 ```
 
-read from the top: a token says how it is measured; a measurement of balance on a neuron makes a position; the owner says of a position when it unlocks and why it is held; two balances of one position make a movement; an entry says what the movement was; balance times price is value, and the values of a set of positions are its sum.
+every arrow is a [[cyberlink]] of the avatar. there is nothing else in sigma.
 
 ## three times
 
-the sum stands in the present, and the rest of sigma is arranged around it in time.
-
-- now — measurements, positions, the sum. what is held and what it is worth.
-- before — movements, entries, the change of value by the market, history. how the sum became what it is.
-- ahead — unlocks and promises. when the sum can leave, and what is expected to come and go.
+- now — measurements, positions, the sum.
+- before — movements, entries, the market, history.
+- ahead — unlocks and promises.
 
 the [board](board.md) is this arrangement drawn: the sum in the middle, what came in at its left and what went out at its right, history above, the days ahead below.
 
 ## laws
 
 1. the sum is `Σ balance × price` over positions, and nothing else enters it.
-2. a balance comes from a measurement. no entry, movement or promise changes an amount; they explain it.
-3. every number carries its method, its moment and its tier. a number without them is shown as unknown.
-4. the movements of a position add up to the difference of its balances, exactly: they are that difference.
-5. every movement is explained by entries or stands unexplained, in the open: `explained + unexplained = moved`.
-6. an entry balances: the values of its two sides are equal and opposite, and what is left over is itself a movement to explain.
-7. over any period and any set of positions, `sum now − sum then = came in − went out + the market`.
-8. what is said never overwrites what is measured, and what is derived is never kept as a fact.
-9. the book of an owner is his alone: no name of a key, neuron or amount leaves it.
+2. a balance is a measurement. no entry, movement or promise changes an amount; they say what happened to it.
+3. a number carries its moment, its method and its tier. one without a tier is not shown as a number.
+4. the book only grows. a statement is never edited; a later one supersedes it, and the earlier stays a fact of its moment.
+5. a movement is its balance read against the one before: the movements of a position add up to the difference of its balances, exactly.
+6. every movement is caused or stands uncaused, in the open: `caused + uncaused = moved`.
+7. an entry balances: its two sides are equal and opposite in value, and what is left over is itself a movement to cause.
+8. over any period and any set of positions, `sum now − sum then = came in − went out + the market`.
+9. on the book, laws 5 to 7 are the conservation of [[tok]]: every pay has one source and one destination. outside it, they are checks on what was said.
+10. sigma's sentences stay in the avatar's private network. opening any of them is an act of the avatar.
 
 ## measurement and the double entry
 
-sigma is built on measurement: the inventory is the truth, and it needs no bookkeeper. the double entry of accounting is the same world told the other way — from the movements up — and sigma holds it as a layer that may be empty.
+sigma is built on measurement: the inventory is the truth and needs no bookkeeper. the double entry of accounting is the same world told from the movements up, and sigma holds it as a layer that may be empty.
 
 | in accounting | in sigma |
 |---|---|
 | the count of the warehouse | [measurement](measurement.md) |
 | an account of an asset | [position](position.md) |
-| an account of income or expense | a reason of an [entry](entry.md) |
+| an account of income or expense | a reason: a word |
 | a posting | [movement](movement.md) |
 | a journal entry | [entry](entry.md) |
-| the books balance | nothing stands unexplained |
+| the books balance | nothing stands uncaused |
 | the balance sheet | the sum |
 | a budget | [promises](promise.md) |
 
-the difference is the direction of trust. accounting derives the balance from the entries and counts the warehouse to find its mistakes. sigma counts first and asks the entries only for the reason. with no entry written, sigma is whole and every movement is unexplained; with every entry written, it is a set of books that cannot drift from what is held.
+accounting derives the balance from the entries and counts the warehouse to find its mistakes. sigma counts first and asks an entry only for the cause. on the book the two coincide: a pay is the posting and the entry at once, proved, and there is nothing to reconcile.
 
-## boundaries
+## acts
 
-- [[cy/specs/vault|vault]] holds and signs; sigma reads, and spends only by asking it.
-- markets and oracles quote; sigma reads a quote with its identity and its age.
-- the [[cy/specs/log|log]] keeps what the avatar did; sigma keeps what its holdings became, and an entry may point into the log as its evidence.
+sigma's sentences cost nothing but the link. what moves value is an act: an intent of [[tok]]'s five operations, admitted once by [[cy/specs/ward|ward]] and signed inside [[vault]]. sending, locking and paying on a schedule are sigma's acts; their contract is the [[cyber/specs/money-loop|money loop]] and the clauses of [[cy/specs/sigma|cy]]. an act of the avatar is caused at birth: the intent that asked for it is its entry.
 
-## surfaces
+## owners
 
-one registry, one board, one document behind it. the page of the service on the owner's machine, a screen of another app and the sigma world in [[cyb]] draw the same [board](board.md) from the same document; `sigma` in a terminal prints the same table; a cell may ask any measurement by name. the number on the page is last known and the method runs behind it ([[cyb/parts/live|live]]).
+what sigma joins and does not define.
 
-## implemented
-
-the code arrives beside this specification by its own pull request.
-
-| entity | state |
+| thing | owner |
 |---|---|
-| measurement | balance by `chain` (sixteen networks) and `hand`; price by `market` and `hand`; tiers are not carried yet |
-| token | the registry is implicit: a token is whatever a position names; kind is kept on the position |
-| key | a name on the position; sums and concentration by key |
-| position, unlock, strategy | whole |
-| movement | whole for the page; the terminal writes none |
-| entry | specified, not built: every movement stands unexplained |
-| promise | read and summed over the window; not yet tied to the movements that keep it |
-| value | the sum, history, units USD · BTC · ETH; the market's part is not shown apart; cx is not counted; supply, share and capitalisation are kept and not shown |
-| board | whole |
-| book | whole, as plain files; the registry as [[cyberlink|cyberlinks]] waits for the [[cybergraph]] |
+| coin, card, the five operations, conservation | [[tok]] |
+| cyberlink, signal, box, intent, axon, network | [[cybergraph]] |
+| word, sentence, relation, dialect, sigils | [[neural]] |
+| the book, and its file | [[cy/specs/memory\|memory]] |
+| attachments: which neurons are the avatar | [[cy/specs/soul\|soul]] |
+| secrets, their use, their copies | [[vault]] |
+| the admission of an act | [[cy/specs/ward\|ward]] |
+| tiers of an outside answer | [[cy/specs/state\|state]] |
+| schedules and deferred intents | [[cy/specs/plan\|plan]] |
+| notices of what the book just did | [[cy/specs/sense\|sense]] |
+| queries | [[inf]] |
+| reading a foreign network | its adapter ([[soft3/docs/chains-as-plugins\|chains as plugins]]) |
+| the numeraire cx | [[century index]] |
+
+## what the ground gives
+
+- a sum that can be proved without being shown: a read over private state, opened as one number.
+- an entry seen from both ends: when the other side of a movement is an avatar too, one link is its out and the other's in.
+- acts caused at birth, so only what others did stands uncaused.
+- one book and many faces: the terminal, [[cyb]], an agent and another app read the same links.
+- sums that add upward: a city's is the sum of proofs of its avatars, as open as each chose.
 
 ## open
 
-- the sigma dialect of [[neural]]: the sentences for "register token", "set method", "price in", "this movement was that"
-- which methods are provable: `book` and `conservation` today; `market` never; `formula` when its inputs are
-- who writes entries: the owner by hand, an agent from the record of the network, or both with the owner confirming
-- cx as the default numeraire of the board: the fix is published and is not read yet
+- the exact grammar of the sentences in [dialect](dialect.md), settled with [[neural]]
+- the first proof of a sum
+- a foreign balance by anchor: which networks, by which adapter, in what order

@@ -1,15 +1,15 @@
 ---
 title: sigma — board
 tags: sigma, spec, interface
-alias: sigma board, sigma interface
+alias: sigma board, sigma interface, sigma view
 crystal-type: spec
 crystal-domain: cyber
 status: draft
-date: 2026-12-24
+date: 2026-12-25
 ---
 # board
 
-the face of [sigma](sigma.md): the sum in the exact middle of a sheet, and every other entity standing where its time puts it.
+the face of [sigma](sigma.md): the sum in the exact middle of a sheet, and every other entity standing where its time puts it. the board says nothing into the book except what the avatar types, and computes no number: it draws [readings](value.md).
 
 ## the one screen
 
@@ -26,12 +26,12 @@ the face of [sigma](sigma.md): the sum in the exact middle of a sheet, and every
 | place | entity | says |
 |---|---|---|
 | the middle | [value](value.md) | the sum, in the numeraire taken; its other readings; its change over a day; coins and cards |
-| three rings around it | [token](token.md), [strategy](strategy.md), [unlock](unlock.md) | what the sum is made of: tokens outermost, strategies, liquidity innermost |
-| left of it, right of it | [movement](movement.md), [promise](promise.md) | what came in, what went out, and what is promised |
-| above | [value](value.md) | history: how the sum moved |
-| below | [unlock](unlock.md) | the days ahead: when it can leave |
+| three rings around it | [method](method.md), [strategy](strategy.md), [unlock](unlock.md) | what the sum is made of: tokens outermost, strategies, liquidity innermost |
+| left of it, right of it | [movement](movement.md), [promise](promise.md) | what came in, what went out, what is promised |
+| above | [value](value.md) | history |
+| below | [unlock](unlock.md) | the days ahead |
 | the left side | [position](position.md) | every position, largest first |
-| the right side | [token](token.md), [strategy](strategy.md), [unlock](unlock.md) | the sums by each |
+| the right side | tokens, [strategies](strategy.md), horizons | the sums by each |
 
 the bar above and the bar below are one height, and the columns and rows either side of the middle are equal: the number is the centre on both axes and does not move when a table grows.
 
@@ -41,7 +41,45 @@ every name on the board is a [set of positions](position.md), and a click on it 
 
 the sum, the history, the flows and the unlocks follow the set; the rings and the tables at the right keep the whole, with the set marked in them.
 
-a set is written `field=value` — `token=eth`, `strategy=pow`, `liquidity=year`, `unlock=2027-03-25`, `unlock=never`, `kind=card`, `source=<key>` — or as any text. it lives in the address, so a view is a link.
+a set is written `field=value` — `token=eth`, `strategy=pow`, `liquidity=year`, `unlock=2027-03-25`, `kind=card` — or as any text. it lives in the address, so a view is a link.
+
+## speaking from the board
+
+what the avatar types on the board is a sentence of the [dialect](dialect.md):
+
+| gesture | says |
+|---|---|
+| type a balance | `@n:$t balance $[a t] by #hand` |
+| set a day | `@n:$t unlocks #day` |
+| add or take back a strategy | `@n:$t serves #strategy` |
+| take another unit | `~/sigma in $k` |
+| ask for a beat | nothing: the prog measures and says what it saw |
+
+an [act](custody.md) leaves the board through [[cy/specs/ward|ward]].
+
+## the faces
+
+- a typed view of [[cyb]]: the sigma world.
+- the page of a service on the owner's machine.
+- `cy`: `sum`, `balance`, `token`, and the acts — the commands of [[cy/specs/sigma|cy]]. the same readings, as lines.
+- another app: the board is one module, `Sigma.mount(element, source)`, drawn from one document. a source is whatever can answer the readings.
+
+every face obeys [[cyb/parts/live|live]]: it opens on what it last knew and never waits on a network to paint.
+
+## the document
+
+the readings a face draws, as one answer.
+
+```
+unit, worth, worth_in {…}        the sum of the set shown, and its other readings
+rows[]                           the positions of the set
+by_token[] by_strategy[] by_liquidity[] by_source[]
+kinds[]                          coins and cards
+unlocks[]                        the sum by day
+flows                            came in, went out, net, promised
+```
+
+every value is text, already in the numeraire asked for. history is asked apart, as points. the field names are those of the first build; `worth` is the sum and `source` is the custody.
 
 ## keys
 
@@ -50,56 +88,40 @@ a set is written `field=value` — `token=eth`, `strategy=pow`, `liquidity=year`
 | `j` `k` `g` `G` | move the cursor |
 | `1`–`4`, `Tab` | positions, tokens, liquidity, strategies |
 | `z` | open the panel over the whole board, and close it |
-| `/` | filter; `Esc` shows all |
+| `/` | a set, by text; `Esc` shows all |
 | `v` | the next numeraire |
-| `a` `u` `e` `d` | add a position, type its balance, edit what is said of it, remove it |
-| `l` | move the unlock one horizon further |
-| `s` | the positions by key, in place of the tokens |
-| `p` `b` | take the prices; take the balances |
+| `a` `u` `e` `d` | a first balance, a new balance, what is said of a position, a balance of nothing |
+| `l` | the unlock, one horizon further |
+| `s` | the positions by custody, in place of the tokens |
+| `p` `b` | ask for the prices; for the balances |
 | `c` `Enter` | copy the neuron; open it in its explorer |
 
-## the document
+## clauses
 
-the board computes no number. it draws one document, and whoever can write that document can show sigma.
+### SIGMA-BRD-1 · the sum is the centre
 
-```
-unit, worth, worth_in {usd, btc, eth}      the sum of the set shown
-count, total, rev, updated, busy, status, errors
-rows[]         the positions of the set: i, token, kind, amount, neuron, unlock,
-               liquidity, strategies[], source, val, where, tracked, read_at
-widths         the widest text of each column over all positions
-by_token[]     label, val, pct, share, count, price, age, stale
-by_strategy[]  label, val, pct, share, count
-by_liquidity[] label, val, pct, share, count
-by_source[]    the positions grouped by key
-kinds[]        label (coin | card), count, val, share
-unlocks[]      day (now | a day | never), horizon, val, share, tokens[]
-flows          window, since, in {val, count, rows[]}, out {…}, net,
-               committed {in, out} or nothing
-```
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-BRD-1.1 | positive | a sheet of 1728 × 1000 | the board is drawn | the centre of the sum is the centre of the sheet, within a pixel, on both axes |
+| SIGMA-BRD-1.2 | positive | the same | the places are measured | came in is left of it and went out right, on its level; history above and unlocks below, on its axis |
+| SIGMA-BRD-1.3 | positive | widths from 1120 to 2560 | the positions are drawn | no number cut, and no column that moves when a set is taken |
 
-every worth is text, already in the numeraire asked for; `share` is a number of percent the board draws by. history is asked apart: `[[unix seconds, usd, eth, btc or null], …]`, oldest first.
+### SIGMA-BRD-2 · every name is a set
 
-## the module
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-BRD-2.1 | positive | the whole | a part of a ring is clicked, then clicked again | the positions of that part; then all; the address holds the set in between |
+| SIGMA-BRD-2.2 | positive | a set | the history is read | the history of that set |
 
-```js
-Sigma.mount(element, source, options)
-```
+### SIGMA-BRD-3 · the board never waits
 
-a source is any object with `state(q, unit)` and `history(q)`; one with `post(path, body)` also takes operations, one without is read only; `keys` says where the page of a key lives. `Sigma.http(base)` is the source of the service. options: `address` keeps the view in the address bar; `keyboard: false` takes keys only while the board has the focus; `shadow` with `css` mounts behind a shadow root, so the styles of the host and of the board do not meet.
-
-an app that keeps holdings of its own shows sigma by writing a source over them. the board asks nothing else of it.
-
-## operations
-
-`post('/api/op', {op, rev, …})`: `amount`, `edit`, `add`, `delete`, `liq`, `move` — the operations of a [position](position.md), addressed by its place `i`, which holds while `rev` does; an operation on a stale `rev` is refused. `post('/api/refresh', {what: prices | balances})` takes a beat of [measurement](measurement.md).
-
-## checks
-
-`scripts/check_web.py` drives the service and reads the files it wrote; `scripts/check_page.js` drives the board by its keys in a browser and measures it — that the sum is the exact middle of the sheet among the rest; `scripts/check_fit.py` opens it at seven widths and finds no number cut and no column that moves under a filter. all three run on a copy of a [book](book.md), never on the owner's.
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-BRD-3.1 | positive | a network that does not answer | the board opens | the last known sum, its age, and a notice under it |
 
 ## open
 
-- the unexplained part of a window, and a movement opened to its [entries](entry.md)
-- the tier of a number, in sight
-- the market's part of a change beside the flow
+- the uncaused part of a window, and a movement opened to its [entries](entry.md)
+- the tier of a number in sight
+- the market's part beside the flow
+- the preview of an act

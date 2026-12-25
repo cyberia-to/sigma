@@ -1,79 +1,85 @@
 ---
 title: sigma — measurement
 tags: sigma, spec
-alias: sigma measurement, three measurements, inventory
+alias: sigma measurement, three measurements, inventory, statement
 crystal-type: spec
 crystal-domain: cyber
 status: draft
-date: 2026-12-24
+date: 2026-12-25
 ---
 # measurement
 
-the only way a fact enters [sigma](sigma.md). a measurement is a number read from the world by a method, at a moment. the measurements of everything held, taken together, are an inventory.
+the only way a fact enters [sigma](sigma.md): a number taken at a moment by a [method](method.md). the measurements of everything held, taken together, are an inventory, and sigma takes it continuously.
 
 ## what it is
 
-```
-kind      price | balance | supply
-token     what is measured
-neuron    for a balance: where
-in        for a price: the token it is quoted in
-at        the moment it was taken
-method    the rule that produced it
-tier      how far it can be trusted
-amount    the number
-```
-
-| kind | question | signature |
+| kind | question | of |
 |---|---|---|
-| price | what is one unit of this token worth in that token | `price(token, in: token, at: moment) → amount` |
-| balance | how much of this token lies on this neuron | `balance(token, neuron, at: moment) → amount` |
-| supply | how much of this token exists | `supply(token, at: moment) → amount` |
+| balance | how much of this token lies on this neuron | a [position](position.md) |
+| price | what is one unit of this token worth in that token | a token, in a token |
+| supply | how much of this token exists | a token |
 
-three kinds are enough: every other quantity of sigma is [derived](value.md) from them, and turnover is the difference of two balances — a [movement](movement.md).
+three kinds are enough. every other number of sigma is [read](value.md) from them, and turnover is one balance against the one before: a [movement](movement.md).
 
-## methods
+a measurement has a moment, a method and a tier. the tiers are the four of [[cy/specs/state|state]]: `proof-verified`, `anchor-verified`, `unproven`, `hand`.
 
-each [token](token.md) names one method per kind. the standard set ships with sigma; the owner may write others as [[rune]] cells.
+## on the book
 
-price
-- `book` — the price the avatar's own book records for the token: the last box it moved, or a price link it wrote
-- `market` — a quote from a named market or oracle, with the quote's identity and age
-- `formula` — a rule over other measurements: a share of a supply, a basket, a bonding curve, a fixed ratio to another token
-- `hand` — a number the owner typed; the honest default for a token nobody quotes
+the book is the measure. a balance is the boxes of the neuron in the token, a supply is mints less burns, a price is the last trade — two pays of one intent, one against the other: each is a read of committed state with its proof, and its tier is `proof-verified`. nothing is said, because nothing needs saying.
 
-balance
-- `book` — the sum of the neuron's boxes in the token, read from the [[cybergraph]]; the only balance that is provable
-- `chain` — a balance answered by the network the token lives on, through [[cy/specs/state|state]]
-- `hand` — for what is held off any book
+## outside the book
 
-supply
-- `conservation` — mints minus burns per [[tok]]'s conservation law; provable for tok coins
-- `chain` — the supply a network reports
-- `fixed` — a cap or a declared number
-- `hand`
+the avatar states what it saw. a statement is a sentence of the [dialect](dialect.md), signed, kept in the private network:
+
+```
+@n:$atom balance $[100 atom] by #chain
+$atom price $[4.1 usd] by #coingecko
+$atom supply $[390000000 atom] by #chain
+```
+
+its moment is the moment of its signal. its tier follows from its method and its evidence: `anchor-verified` when the statement carries what the foreign network anchored, `unproven` when an endpoint was simply believed, `hand` when the avatar typed it.
 
 ## rules
 
-- provenance travels with the number: sigma reports the amount with its method, its moment and its tier — proof-verified, anchor-verified, unproven, typed by hand — the tiers of [[cy/specs/state|state]].
-- a measurement is a fact of its moment and is never edited. a newer one becomes the last known; the older one stays what it was.
-- a method that fails leaves the last known in place and says so. the age of a number is always in sight, and a price older than a day is marked.
-- `hand` is a measurement like any other: the owner is the instrument, and the number carries that tier.
-- a balance is asked of the network the neuron lives on and of nobody else. an address is never sent to a third party to learn what it holds.
+- a statement is a fact of its moment and is never edited. a later one supersedes it as the last known; the earlier one stays in the book, which is why the past of a position can be read at all.
+- a method that fails says nothing. the last known stays in place with its age, and the failure is a notice of [[cy/specs/sense|sense]].
+- `hand` is a measurement like any other: the avatar is the instrument.
+- a balance is asked of the network the neuron lives on and of nobody else. a neuron of the avatar is never shown to a third party to learn what it holds.
+- a statement found wrong is negated and a right one is said. the wrong one stays, marked.
 
 ## the beat
 
-prices are taken on a beat — every hour, and whenever asked; balances with them where a reader exists; collections of cards once a day. each beat is one moment of the [history](value.md).
+measuring is the work of a [[soft3/specs/terms|prog]] on the avatar's neuron: it takes the prices every hour and whenever asked, the balances with them where a method can, and the cards once a day, and says what it saw. each beat is one signal.
 
-## kept
+## read as
 
-the last price of every token, with its moment, in `price_cache.json` of the [book](book.md). the last balance is the amount of its [position](position.md). earlier balances live on as [movements](movement.md), earlier sums as [history](value.md).
+- the last known balance of a position, price of a token, supply of a token, each with its moment and tier
+- the series of any of them over time
+- the age of a number: now less its moment
 
-## shown
+## clauses
 
-a mark beside an amount that a reader took, with the moment on hover; the age of each price in the table of tokens; the failures of the last beat behind one button.
+### SIGMA-MEAS-1 · a number carries its tier
+
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-MEAS-1.1 | positive | a balance the book proves and a balance typed by hand | both are shown | the first is `proof-verified`, the second `hand` |
+| SIGMA-MEAS-1.2 | negative | a statement whose method names no known tier | it is read | no number is returned |
+
+### SIGMA-MEAS-2 · a statement is never edited
+
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-MEAS-2.1 | positive | `@n:$atom balance $[100 atom]`, then `$[90 atom]` | the series is read | two statements, in order; the last known is 90 |
+| SIGMA-MEAS-2.2 | positive | a method that fails on a beat | the position is shown | the last known, its age, and a notice; the amount did not change |
+
+### SIGMA-MEAS-3 · a neuron is shown only to its own network
+
+| case | kind | given | when | then |
+|---|---|---|---|---|
+| SIGMA-MEAS-3.1 | negative | a beat over neurons on three networks | the requests it made are listed | each neuron appears only in requests to its own network |
 
 ## open
 
-- the tier of each number on the board
-- a measurement as a [[particle]], so that an [entry](entry.md) can point at the two balances it stands between
+- which evidence makes a foreign balance `anchor-verified`, network by network
+- a statement of the same measurement by two methods that disagree: both are kept; which is the last known is the method's order of trust
