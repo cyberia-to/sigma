@@ -1,3 +1,3 @@
 # AGENTS.md — sigma
 
-Rules for every coding agent here are the shared doctrine of `~/cyber/cyberia/dev.md` (the [[cyberia/dev]] page). Nothing is restated. This repository holds the contract of sigma (`README.md`, `specs/`); reports go to `audit/`. The ladder and the registry of parts belong to `soft3`.
+Rules for every coding agent here are the shared doctrine of `~/cyber/cyberia/dev.md` (the [[cyberia/dev]] page). Nothing is restated. This repository holds the contract of sigma (`README.md`, `specs/`) and the app that keeps it: the service and the terminal (`src/`), the board (`web/`), the checks (`scripts/`); reports go to `audit/`, tasks to `tasks/`. The gates are `cargo test` with no warning and the three checks of the README, run on a copy of a database. No position, key name, neuron or amount of anybody enters this repository: an owner's holdings are a directory of his own (`specs/files.md`). The ladder and the registry of parts belong to `soft3`.
